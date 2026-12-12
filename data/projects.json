@@ -1,0 +1,116 @@
+[
+  {
+    "id": "kopi-senja",
+    "name": "Kopi Senja",
+    "client": "Coffee shop",
+    "city": "Yogyakarta",
+    "year": 2025,
+    "tags": ["logo", "mockup", "signage", "color"],
+    "summary": "Identitas hangat untuk kedai kopi kecil yang buka sampai malam.",
+    "story": "Pemilik ingin kedainya mudah dikenali dari jalan dan di gelas take-away. Logo icon matahari terbenam dibuat sederhana supaya tetap terbaca saat dicetak kecil di sleeve gelas dan terang di sign box.",
+    "mark": { "shape": "sun", "text": "KS" },
+    "colors": [
+      { "name": "Senja", "hex": "#E4572E" },
+      { "name": "Kopi", "hex": "#3B2418" },
+      { "name": "Susu", "hex": "#F6EBDD" },
+      { "name": "Gula Aren", "hex": "#C98A3B" }
+    ],
+    "mockups": ["cup", "signbox", "stationery"],
+    "images": []
+  },
+  {
+    "id": "teduh-roastery",
+    "name": "Teduh Roastery",
+    "client": "Roastery",
+    "city": "Bandung",
+    "year": 2025,
+    "tags": ["logo", "mockup", "merch", "color"],
+    "summary": "Roastery biji kopi dengan nuansa hutan pinus dan kemasan yang tenang.",
+    "story": "Brand dibangun dari bentuk daun dan biji kopi. Warna hijau tua dipakai sebagai warna utama supaya menonjol di rak kopi yang didominasi cokelat.",
+    "mark": { "shape": "leaf", "text": "T" },
+    "colors": [
+      { "name": "Pinus", "hex": "#1F4D3A" },
+      { "name": "Lumut", "hex": "#7FA36B" },
+      { "name": "Kabut", "hex": "#E9EFE6" },
+      { "name": "Tanah", "hex": "#6B4A2F" }
+    ],
+    "mockups": ["tote", "cup", "tshirt"],
+    "images": []
+  },
+  {
+    "id": "laris-mart",
+    "name": "Laris Mart",
+    "client": "Toko kelontong",
+    "city": "Surabaya",
+    "year": 2024,
+    "tags": ["logo", "signage", "color"],
+    "summary": "Peremajaan toko kelontong keluarga agar terlihat modern dan tetap akrab.",
+    "story": "Toko sudah dikenal warga sekitar, jadi nama tidak diubah. Logo diberi bentuk keranjang yang ramah, dengan kuning cerah agar papan nama terlihat dari ujung gang.",
+    "mark": { "shape": "basket", "text": "LM" },
+    "colors": [
+      { "name": "Kunyit", "hex": "#F2B705" },
+      { "name": "Biru Toko", "hex": "#1D3F8C" },
+      { "name": "Putih", "hex": "#FFFDF5" },
+      { "name": "Merah Promo", "hex": "#D7263D" }
+    ],
+    "mockups": ["signbox", "tote", "stationery"],
+    "images": []
+  },
+  {
+    "id": "nara-studio",
+    "name": "Nara Studio",
+    "client": "Studio foto",
+    "city": "Jakarta",
+    "year": 2024,
+    "tags": ["logo", "merch", "stationery", "color"],
+    "summary": "Monogram minimalis untuk studio foto keluarga dan prewedding.",
+    "story": "Studio butuh logo yang elegan di watermark foto dan merchandise. Huruf N dibentuk dari lensa dan bingkai, dengan palet ungu lembut yang netral untuk semua jenis foto.",
+    "mark": { "shape": "lens", "text": "N" },
+    "colors": [
+      { "name": "Plum", "hex": "#5B3E8A" },
+      { "name": "Lavender", "hex": "#C9B8E8" },
+      { "name": "Kertas", "hex": "#F7F4FB" },
+      { "name": "Tinta", "hex": "#1E1A26" }
+    ],
+    "mockups": ["stationery", "tshirt", "tote"],
+    "images": []
+  },
+  {
+    "id": "segar-jus",
+    "name": "Segar Jus",
+    "client": "Minuman & jus",
+    "city": "Makassar",
+    "year": 2023,
+    "tags": ["logo", "mockup", "merch", "color"],
+    "summary": "Brand jus buah segar dengan gelas plastik yang langsung mencolok.",
+    "story": "Produk banyak dijual lewat ojek online, jadi logo harus jelas di foto menu yang kecil. Logo icon tetesan jeruk dibuat tebal dengan warna hijau limau yang segar.",
+    "mark": { "shape": "drop", "text": "SJ" },
+    "colors": [
+      { "name": "Limau", "hex": "#7BC043" },
+      { "name": "Jeruk", "hex": "#F68E1E" },
+      { "name": "Embun", "hex": "#F1F9E8" },
+      { "name": "Daun", "hex": "#24572B" }
+    ],
+    "mockups": ["cup", "tshirt", "signbox"],
+    "images": []
+  },
+  {
+    "id": "batik-rumi",
+    "name": "Batik Rumi",
+    "client": "Fashion batik",
+    "city": "Pekalongan",
+    "year": 2023,
+    "tags": ["logo", "stationery", "merch", "color"],
+    "summary": "Logo batik kontemporer dari motif kawung yang disederhanakan.",
+    "story": "Usaha batik turun-temurun ingin masuk ke pembeli muda. Motif kawung diubah menjadi logo icon geometris, dipadukan dengan indigo dan soga khas batik pesisir.",
+    "mark": { "shape": "kawung", "text": "BR" },
+    "colors": [
+      { "name": "Indigo", "hex": "#26365F" },
+      { "name": "Soga", "hex": "#A0522D" },
+      { "name": "Mori", "hex": "#F4EEE2" },
+      { "name": "Emas", "hex": "#C9A227" }
+    ],
+    "mockups": ["tote", "stationery", "tshirt"],
+    "images": []
+  }
+]
