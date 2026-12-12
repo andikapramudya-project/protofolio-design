@@ -66,7 +66,7 @@
 		`<svg viewBox="${vb}" role="img" aria-label="${esc(label)}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
 
 	const word = (p, x, y, size, fill, anchor = "middle") =>
-		`<text x="${x}" y="${y}" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="${size}" fill="${fill}" text-anchor="${anchor}" letter-spacing="-.02em">${esc(p.name)}</text>`;
+		`<text x="${x}" y="${y}" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="${size}" fill="${fill}" text-anchor="${anchor}" letter-spacing="-.02em">${esc(p.name)}</text>`;
 
 	const M = {
 		logo(p) {
@@ -75,7 +75,7 @@
 				`<rect width="400" height="300" fill="${c.light}"/>
 				${mark(p, 150, 52, 100, c.b, c.a)}
 				${word(p, 200, 210, 34, c.b)}
-				<text x="200" y="238" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="600" fill="${c.a}" text-anchor="middle" letter-spacing=".3em">${esc(p.client.toUpperCase())}</text>`,
+				<text x="200" y="238" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600" fill="${c.a}" text-anchor="middle" letter-spacing=".3em">${esc(p.client.toUpperCase())}</text>`,
 				`Logo ${p.name}`,
 			);
 		},
@@ -90,7 +90,7 @@
 				<rect x="146" y="40" width="108" height="16" rx="6" fill="${c.b}"/>
 				<path d="M145 130h110l-6 88H151Z" fill="${c.a}"/>
 				${mark(p, 176, 142, 48, c.light, c.b)}
-				<text x="200" y="208" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="13" fill="${c.light}" text-anchor="middle">${esc(p.name)}</text>`,
+				<text x="200" y="208" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="13" fill="${c.light}" text-anchor="middle">${esc(p.name)}</text>`,
 				`Mockup gelas ${p.name}`,
 			);
 		},
@@ -144,7 +144,7 @@
 				<g transform="rotate(6 290 190)">
 					<rect x="214" y="150" width="150" height="88" rx="6" fill="${c.b}"/>
 					${mark(p, 228, 166, 30, c.light, c.a)}
-					<text x="228" y="222" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="13" fill="${c.light}">${esc(p.name)}</text>
+					<text x="228" y="222" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="13" fill="${c.light}">${esc(p.name)}</text>
 				</g>`,
 				`Mockup stationery ${p.name}`,
 			);

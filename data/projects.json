@@ -1,21 +1,198 @@
 [
   {
+    "id": "raw-ripe",
+    "name": "Raw & Ripe",
+    "client": "Juice bar",
+    "city": "",
+    "year": 2026,
+    "tags": [
+      "guideline",
+      "logo",
+      "color",
+      "mockup",
+      "signage",
+      "merch"
+    ],
+    "featured": true,
+    "role": "Logo, color identity, tipografi, supergrafis, brand guideline",
+    "summary": "Identitas \"Joyful Health\" untuk juice bar: ceria, penuh warna, dan mudah diakses masyarakat urban yang aktif.",
+    "story": "Tipografi melengkung dan aksen senyum pada logo menegaskan bahwa hidup sehat tidak harus kaku. Keberagaman palet warnanya mencerminkan spektrum nutrisi yang luas. Setiap hari dimulai dengan bahan yang murni (Raw) dan berakhir dengan hasil yang matang (Ripe).",
+    "imageSize": [
+      1600,
+      900
+    ],
+    "cover": "assets/work/raw-ripe/01-1600.webp",
+    "coverAlt": "Sampul brand guideline Raw & Ripe",
+    "hover": "assets/work/raw-ripe/28-1600.webp",
+    "colors": [
+      {
+        "name": "Emerald Green",
+        "hex": "#3ECD8E"
+      },
+      {
+        "name": "Pale Lime",
+        "hex": "#E6FCA4"
+      },
+      {
+        "name": "Dark Green",
+        "hex": "#266433"
+      },
+      {
+        "name": "Light Gray",
+        "hex": "#E9EAEA"
+      },
+      {
+        "name": "Cinnabar",
+        "hex": "#E73930"
+      },
+      {
+        "name": "Goldenrod",
+        "hex": "#F5C63D"
+      },
+      {
+        "name": "Royal Purple",
+        "hex": "#7040A3"
+      },
+      {
+        "name": "Copper",
+        "hex": "#B87C4C"
+      },
+      {
+        "name": "Candy",
+        "hex": "#FFD6E2"
+      },
+      {
+        "name": "Cream Puff",
+        "hex": "#FFF0C4"
+      },
+      {
+        "name": "Light Orchid",
+        "hex": "#EFB5F2"
+      },
+      {
+        "name": "Peach Puff",
+        "hex": "#F7E0D0"
+      }
+    ],
+    "chapters": [
+      {
+        "title": "Logo",
+        "text": "Wordmark melengkung dengan aksen senyum. Tersedia versi horizontal dan vertikal, lengkap dengan ukuran minimum, zona aman, dan aturan penggunaan.",
+        "images": [
+          "assets/work/raw-ripe/04-1600.webp",
+          "assets/work/raw-ripe/05-1600.webp",
+          "assets/work/raw-ripe/06-1600.webp",
+          "assets/work/raw-ripe/07-1600.webp",
+          "assets/work/raw-ripe/08-1600.webp",
+          "assets/work/raw-ripe/09-1600.webp"
+        ]
+      },
+      {
+        "title": "Color identity",
+        "text": "Empat warna utama bernuansa hijau, didukung delapan warna sekunder yang mewakili ragam buah dan nutrisi. Kombinasi dan larangan penggunaan warna ikut diatur.",
+        "swatches": true,
+        "images": [
+          "assets/work/raw-ripe/11-1600.webp",
+          "assets/work/raw-ripe/12-1600.webp",
+          "assets/work/raw-ripe/13-1600.webp"
+        ]
+      },
+      {
+        "title": "Typography",
+        "text": "Raw&Ripe Bold untuk judul dan Inter (SemiBold, Medium, Regular) untuk teks isi, dengan aturan tracking, ukuran, dan bobot huruf.",
+        "images": [
+          "assets/work/raw-ripe/15-1600.webp",
+          "assets/work/raw-ripe/16-1600.webp",
+          "assets/work/raw-ripe/17-1600.webp"
+        ]
+      },
+      {
+        "title": "Supergrafis",
+        "text": "Potongan huruf logo menjadi supergrafis, dilengkapi pola buah, karakter ilustrasi, dan set ikon untuk signage toko.",
+        "images": [
+          "assets/work/raw-ripe/19-1600.webp",
+          "assets/work/raw-ripe/20-1600.webp"
+        ]
+      },
+      {
+        "title": "Mood color",
+        "text": "Arah foto dan panduan konten media sosial yang ceria dan penuh warna.",
+        "images": [
+          "assets/work/raw-ripe/22-1600.webp",
+          "assets/work/raw-ripe/23-1600.webp"
+        ]
+      },
+      {
+        "title": "Application",
+        "text": "Penerapan di gelas, kemasan, seragam, merchandise, signage, hingga fasad toko.",
+        "images": [
+          "assets/work/raw-ripe/25-1600.webp",
+          "assets/work/raw-ripe/26-1600.webp",
+          "assets/work/raw-ripe/27-1600.webp",
+          "assets/work/raw-ripe/28-1600.webp",
+          "assets/work/raw-ripe/29-1600.webp",
+          "assets/work/raw-ripe/30-1600.webp",
+          "assets/work/raw-ripe/31-1600.webp",
+          "assets/work/raw-ripe/32-1600.webp",
+          "assets/work/raw-ripe/33-1600.webp",
+          "assets/work/raw-ripe/34-1600.webp",
+          "assets/work/raw-ripe/35-1600.webp",
+          "assets/work/raw-ripe/36-1600.webp",
+          "assets/work/raw-ripe/37-1600.webp",
+          "assets/work/raw-ripe/38-1600.webp",
+          "assets/work/raw-ripe/39-1600.webp",
+          "assets/work/raw-ripe/40-1600.webp",
+          "assets/work/raw-ripe/41-1600.webp",
+          "assets/work/raw-ripe/42-1600.webp",
+          "assets/work/raw-ripe/43-1600.webp",
+          "assets/work/raw-ripe/44-1600.webp",
+          "assets/work/raw-ripe/45-1600.webp"
+        ]
+      }
+    ],
+    "images": []
+  },
+  {
     "id": "kopi-senja",
     "name": "Kopi Senja",
     "client": "Coffee shop",
     "city": "Yogyakarta",
     "year": 2025,
-    "tags": ["logo", "mockup", "signage", "color"],
+    "tags": [
+      "logo",
+      "mockup",
+      "signage",
+      "color"
+    ],
     "summary": "Identitas hangat untuk kedai kopi kecil yang buka sampai malam.",
     "story": "Pemilik ingin kedainya mudah dikenali dari jalan dan di gelas take-away. Logo icon matahari terbenam dibuat sederhana supaya tetap terbaca saat dicetak kecil di sleeve gelas dan terang di sign box.",
-    "mark": { "shape": "sun", "text": "KS" },
+    "mark": {
+      "shape": "sun",
+      "text": "KS"
+    },
     "colors": [
-      { "name": "Senja", "hex": "#E4572E" },
-      { "name": "Kopi", "hex": "#3B2418" },
-      { "name": "Susu", "hex": "#F6EBDD" },
-      { "name": "Gula Aren", "hex": "#C98A3B" }
+      {
+        "name": "Senja",
+        "hex": "#E4572E"
+      },
+      {
+        "name": "Kopi",
+        "hex": "#3B2418"
+      },
+      {
+        "name": "Susu",
+        "hex": "#F6EBDD"
+      },
+      {
+        "name": "Gula Aren",
+        "hex": "#C98A3B"
+      }
     ],
-    "mockups": ["cup", "signbox", "stationery"],
+    "mockups": [
+      "cup",
+      "signbox",
+      "stationery"
+    ],
     "images": []
   },
   {
@@ -24,17 +201,41 @@
     "client": "Roastery",
     "city": "Bandung",
     "year": 2025,
-    "tags": ["logo", "mockup", "merch", "color"],
+    "tags": [
+      "logo",
+      "mockup",
+      "merch",
+      "color"
+    ],
     "summary": "Roastery biji kopi dengan nuansa hutan pinus dan kemasan yang tenang.",
     "story": "Brand dibangun dari bentuk daun dan biji kopi. Warna hijau tua dipakai sebagai warna utama supaya menonjol di rak kopi yang didominasi cokelat.",
-    "mark": { "shape": "leaf", "text": "T" },
+    "mark": {
+      "shape": "leaf",
+      "text": "T"
+    },
     "colors": [
-      { "name": "Pinus", "hex": "#1F4D3A" },
-      { "name": "Lumut", "hex": "#7FA36B" },
-      { "name": "Kabut", "hex": "#E9EFE6" },
-      { "name": "Tanah", "hex": "#6B4A2F" }
+      {
+        "name": "Pinus",
+        "hex": "#1F4D3A"
+      },
+      {
+        "name": "Lumut",
+        "hex": "#7FA36B"
+      },
+      {
+        "name": "Kabut",
+        "hex": "#E9EFE6"
+      },
+      {
+        "name": "Tanah",
+        "hex": "#6B4A2F"
+      }
     ],
-    "mockups": ["tote", "cup", "tshirt"],
+    "mockups": [
+      "tote",
+      "cup",
+      "tshirt"
+    ],
     "images": []
   },
   {
@@ -43,17 +244,40 @@
     "client": "Toko kelontong",
     "city": "Surabaya",
     "year": 2024,
-    "tags": ["logo", "signage", "color"],
+    "tags": [
+      "logo",
+      "signage",
+      "color"
+    ],
     "summary": "Peremajaan toko kelontong keluarga agar terlihat modern dan tetap akrab.",
     "story": "Toko sudah dikenal warga sekitar, jadi nama tidak diubah. Logo diberi bentuk keranjang yang ramah, dengan kuning cerah agar papan nama terlihat dari ujung gang.",
-    "mark": { "shape": "basket", "text": "LM" },
+    "mark": {
+      "shape": "basket",
+      "text": "LM"
+    },
     "colors": [
-      { "name": "Kunyit", "hex": "#F2B705" },
-      { "name": "Biru Toko", "hex": "#1D3F8C" },
-      { "name": "Putih", "hex": "#FFFDF5" },
-      { "name": "Merah Promo", "hex": "#D7263D" }
+      {
+        "name": "Kunyit",
+        "hex": "#F2B705"
+      },
+      {
+        "name": "Biru Toko",
+        "hex": "#1D3F8C"
+      },
+      {
+        "name": "Putih",
+        "hex": "#FFFDF5"
+      },
+      {
+        "name": "Merah Promo",
+        "hex": "#D7263D"
+      }
     ],
-    "mockups": ["signbox", "tote", "stationery"],
+    "mockups": [
+      "signbox",
+      "tote",
+      "stationery"
+    ],
     "images": []
   },
   {
@@ -62,17 +286,41 @@
     "client": "Studio foto",
     "city": "Jakarta",
     "year": 2024,
-    "tags": ["logo", "merch", "stationery", "color"],
+    "tags": [
+      "logo",
+      "merch",
+      "stationery",
+      "color"
+    ],
     "summary": "Monogram minimalis untuk studio foto keluarga dan prewedding.",
     "story": "Studio butuh logo yang elegan di watermark foto dan merchandise. Huruf N dibentuk dari lensa dan bingkai, dengan palet ungu lembut yang netral untuk semua jenis foto.",
-    "mark": { "shape": "lens", "text": "N" },
+    "mark": {
+      "shape": "lens",
+      "text": "N"
+    },
     "colors": [
-      { "name": "Plum", "hex": "#5B3E8A" },
-      { "name": "Lavender", "hex": "#C9B8E8" },
-      { "name": "Kertas", "hex": "#F7F4FB" },
-      { "name": "Tinta", "hex": "#1E1A26" }
+      {
+        "name": "Plum",
+        "hex": "#5B3E8A"
+      },
+      {
+        "name": "Lavender",
+        "hex": "#C9B8E8"
+      },
+      {
+        "name": "Kertas",
+        "hex": "#F7F4FB"
+      },
+      {
+        "name": "Tinta",
+        "hex": "#1E1A26"
+      }
     ],
-    "mockups": ["stationery", "tshirt", "tote"],
+    "mockups": [
+      "stationery",
+      "tshirt",
+      "tote"
+    ],
     "images": []
   },
   {
@@ -81,17 +329,41 @@
     "client": "Minuman & jus",
     "city": "Makassar",
     "year": 2023,
-    "tags": ["logo", "mockup", "merch", "color"],
+    "tags": [
+      "logo",
+      "mockup",
+      "merch",
+      "color"
+    ],
     "summary": "Brand jus buah segar dengan gelas plastik yang langsung mencolok.",
     "story": "Produk banyak dijual lewat ojek online, jadi logo harus jelas di foto menu yang kecil. Logo icon tetesan jeruk dibuat tebal dengan warna hijau limau yang segar.",
-    "mark": { "shape": "drop", "text": "SJ" },
+    "mark": {
+      "shape": "drop",
+      "text": "SJ"
+    },
     "colors": [
-      { "name": "Limau", "hex": "#7BC043" },
-      { "name": "Jeruk", "hex": "#F68E1E" },
-      { "name": "Embun", "hex": "#F1F9E8" },
-      { "name": "Daun", "hex": "#24572B" }
+      {
+        "name": "Limau",
+        "hex": "#7BC043"
+      },
+      {
+        "name": "Jeruk",
+        "hex": "#F68E1E"
+      },
+      {
+        "name": "Embun",
+        "hex": "#F1F9E8"
+      },
+      {
+        "name": "Daun",
+        "hex": "#24572B"
+      }
     ],
-    "mockups": ["cup", "tshirt", "signbox"],
+    "mockups": [
+      "cup",
+      "tshirt",
+      "signbox"
+    ],
     "images": []
   },
   {
@@ -100,17 +372,41 @@
     "client": "Fashion batik",
     "city": "Pekalongan",
     "year": 2023,
-    "tags": ["logo", "stationery", "merch", "color"],
+    "tags": [
+      "logo",
+      "stationery",
+      "merch",
+      "color"
+    ],
     "summary": "Logo batik kontemporer dari motif kawung yang disederhanakan.",
     "story": "Usaha batik turun-temurun ingin masuk ke pembeli muda. Motif kawung diubah menjadi logo icon geometris, dipadukan dengan indigo dan soga khas batik pesisir.",
-    "mark": { "shape": "kawung", "text": "BR" },
+    "mark": {
+      "shape": "kawung",
+      "text": "BR"
+    },
     "colors": [
-      { "name": "Indigo", "hex": "#26365F" },
-      { "name": "Soga", "hex": "#A0522D" },
-      { "name": "Mori", "hex": "#F4EEE2" },
-      { "name": "Emas", "hex": "#C9A227" }
+      {
+        "name": "Indigo",
+        "hex": "#26365F"
+      },
+      {
+        "name": "Soga",
+        "hex": "#A0522D"
+      },
+      {
+        "name": "Mori",
+        "hex": "#F4EEE2"
+      },
+      {
+        "name": "Emas",
+        "hex": "#C9A227"
+      }
     ],
-    "mockups": ["tote", "stationery", "tshirt"],
+    "mockups": [
+      "tote",
+      "stationery",
+      "tshirt"
+    ],
     "images": []
   }
 ]

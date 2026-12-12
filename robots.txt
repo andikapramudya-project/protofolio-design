@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://andikapramudya-project.github.io/protofolio-design/sitemap.xml
