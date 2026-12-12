@@ -1,0 +1,39 @@
+{
+  "_catatan": "Ubah data di file ini untuk mengganti nama, kontak, dan paket harga. Nilai bertanda PLACEHOLDER harus diganti sebelum situs dibagikan.",
+  "name": "Aditya Mahmud",
+  "initials": "AM",
+  "role": "Desainer Grafis · Brand Identity",
+  "city": "Indonesia",
+  "seed": "#E4572E",
+  "whatsapp": "6280000000000",
+  "whatsappMessage": "Halo Kak Aditya, saya lihat portofolio Kakak dan ingin konsultasi desain logo untuk brand saya.",
+  "instagram": "https://instagram.com/",
+  "behance": "https://www.behance.net/",
+  "email": "halo@example.com",
+  "stats": [
+    { "value": 40, "suffix": "+", "label": "brand dirancang" },
+    { "value": 120, "suffix": "+", "label": "mockup produk" },
+    { "value": 5, "suffix": " th", "label": "pengalaman" }
+  ],
+  "packages": [
+    {
+      "name": "Logo Basic",
+      "price": "Mulai Rp 350rb",
+      "desc": "Untuk usaha yang baru mulai dan butuh logo yang rapi.",
+      "items": ["2 alternatif konsep logo", "3x revisi", "File PNG & JPG resolusi tinggi", "Pengerjaan 3–5 hari"]
+    },
+    {
+      "name": "Brand Bisnis",
+      "price": "Mulai Rp 900rb",
+      "desc": "Logo plus identitas warna yang siap dipakai di semua media.",
+      "items": ["3 alternatif konsep logo", "Logo utama, logo icon & variasi", "Color identity (HEX, RGB, CMYK)", "3 mockup produk", "File master AI/PDF/SVG"],
+      "featured": true
+    },
+    {
+      "name": "Brand Lengkap",
+      "price": "Mulai Rp 2,1jt",
+      "desc": "Untuk coffee shop, toko, dan UMKM yang siap tampil konsisten.",
+      "items": ["Semua isi paket Bisnis", "Brand guideline singkat (PDF)", "Desain kemasan / gelas / sign box", "Stationery: kartu nama & kop surat", "Template feed Instagram"]
+    }
+  ]
+}
