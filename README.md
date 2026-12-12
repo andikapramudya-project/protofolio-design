@@ -55,6 +55,20 @@ lalu isi `images` dengan urutan berikut:
 ]
 ```
 
+Supaya gambar tajam di layar retina tapi tetap ringan di HP, setiap gambar boleh diberi
+beberapa ukuran lewat `srcset`, plus `width`/`height` ukuran aslinya (mencegah halaman "melompat" saat gambar dimuat):
+
+```json
+{
+  "src": "assets/work/kopi-senja/cup-1600.webp",
+  "srcset": "assets/work/kopi-senja/cup-800.webp 800w, assets/work/kopi-senja/cup-1600.webp 1600w",
+  "width": 1600, "height": 1200,
+  "alt": "Gelas take-away Kopi Senja dengan logo matahari oranye"
+}
+```
+
+Tulis `alt` sebagai deskripsi singkat isi gambar. Jika kosong, situs memakai "Nama brand: jenis mockup".
+
 Selama `images` kosong, situs menggambar placeholder dari bentuk logo dan palet warnanya.
 
 ## Menjalankan di komputer
@@ -71,5 +85,9 @@ lalu buka http://localhost:8000.
 
 Settings → Pages → Build and deployment → *Deploy from a branch* → `main` / `(root)`.
 Situs akan tampil di `https://andikapramudya-project.github.io/protofolio-design/`.
+
+Setelah domain final diketahui (misalnya domain sendiri), ganti alamat `andikapramudya-project.github.io/protofolio-design/`
+di `index.html` (tag `canonical`, `og:url`, `og:image`, JSON-LD), `robots.txt`, dan `sitemap.xml`.
+Gambar preview saat link dibagikan ada di `assets/og-image.png` (1200×630).
 
 Font: Plus Jakarta Sans & Instrument Serif (SIL Open Font License).

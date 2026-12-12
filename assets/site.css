@@ -62,6 +62,7 @@
 		--accent-soft: oklch(from var(--seed) 0.92 calc(c * 0.35) h);
 		--card: #fff;
 		--shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.12);
+		--ok: #116530;
 		color-scheme: light;
 	}
 }
@@ -77,6 +78,7 @@
 	--accent-soft: oklch(from var(--seed) 0.92 calc(c * 0.35) h);
 	--card: #fff;
 	--shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.12);
+	--ok: #116530;
 	color-scheme: light;
 }
 /* Browsers without relative color syntax get a fixed warm palette. */
@@ -157,7 +159,7 @@ p { margin: 0; }
 }
 .avail {
 	display: inline-flex; align-items: center; gap: 8px; margin-right: 14px; padding: 4px 12px 4px 10px;
-	border-radius: 99px; background: color-mix(in oklab, #22c55e 16%, transparent); color: #16a34a;
+	border-radius: 99px; background: color-mix(in oklab, #22c55e 16%, transparent); color: var(--ok, #4ade80);
 	letter-spacing: 0.04em; text-transform: none; font-size: 13px;
 }
 .avail::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 4px color-mix(in oklab, #22c55e 25%, transparent); animation: pulse 2s infinite; }

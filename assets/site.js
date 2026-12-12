@@ -167,9 +167,17 @@
 	function visual(p, kind, i = 0) {
 		const img = p.images && p.images[i];
 		if (img) {
-			const src = typeof img === "string" ? img : img.src;
-			const alt = typeof img === "string" ? p.name : img.alt || p.name;
-			return `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async" />`;
+			const o = typeof img === "string" ? { src: img } : img;
+			const alt = o.alt || `${p.name}: ${kindLabel[kind] || "karya"}`;
+			const attrs = [
+				`src="${esc(o.src)}"`,
+				`alt="${esc(alt)}"`,
+				o.srcset && `srcset="${esc(o.srcset)}"`,
+				o.srcset && `sizes="${esc(o.sizes || "(min-width: 1100px) 1000px, 100vw")}"`,
+				o.width && `width="${+o.width}"`,
+				o.height && `height="${+o.height}"`,
+			].filter(Boolean).join(" ");
+			return `<img ${attrs} loading="lazy" decoding="async" />`;
 		}
 		return Mockups.draw[kind](p);
 	}
