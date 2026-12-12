@@ -3,9 +3,11 @@
 Situs portofolio statis (HTML, CSS, JS biasa tanpa build) untuk logo, logo icon,
 mockup produk, dan color identity. Di-host gratis di GitHub Pages.
 
-Fitur utamanya terinspirasi dari situs ColorBlendr: seluruh warna halaman berasal
-dari satu warna *seed*. Saat sebuah karya di-hover atau dibuka, seluruh situs ikut
-berganti ke warna brand karya itu.
+Rujukan desain: ColorBlendr (warna dinamis) dan Behance (tampilan bersih dan interaktif).
+
+- Seluruh warna halaman berasal dari satu warna *seed*. Saat sebuah karya di-hover atau dibuka, seluruh situs ikut berganti ke warna brand karya itu.
+- Karya dibuka dalam penampil layar penuh ala Behance: gambar panjang, tombol Suka (tersimpan di browser pengunjung), tombol Bagikan, navigasi sebelumnya/berikutnya (tombol panah atau keyboard ← →), dan daftar karya lainnya.
+- Grid karya dilengkapi filter, pencarian, dan overlay saat hover. Ada juga kartu profil di bagian Tentang serta tombol mode terang/gelap.
 
 ## Mengubah isi
 
@@ -19,6 +21,9 @@ Semua isi ada di folder `data/`, jadi tidak perlu menyentuh kode.
 - `stats`: angka di hero.
 - `packages`: paket harga. Tambahkan `"featured": true` pada paket yang ingin disorot.
 - `seed`: warna dasar situs saat tidak ada karya yang di-hover.
+- `available`: `true` untuk menampilkan label "Menerima proyek baru".
+- `photo`: path foto profil (misalnya `assets/profile.webp`). Jika dikosongkan, yang tampil adalah inisial.
+- `bio`, `tools`: isi bagian Tentang. `tools` juga muncul di setiap karya, kecuali karya itu punya `tools` sendiri.
 
 ### `data/projects.json`: daftar karya
 Setiap karya (brand) berisi:
