@@ -3,18 +3,24 @@
 	const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 	const root = document.documentElement;
 	const esc = (s) =>
-		String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+		String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 	const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-	const store = {
-		get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
-		set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
-	};
+	const pad = (n) => String(n).padStart(2, "0");
 
 	let site = {};
 	let projects = [];
-	let baseSeed = getComputedStyle(root).getPropertyValue("--seed").trim();
-	let current = null; // id of the open project
-	let liked = new Set(store.get("liked", []));
+	let current = null;
+
+	const tagLabel = {
+		guideline: "Brand guideline",
+		logo: "Logo",
+		mockup: "Mockup",
+		signage: "Signage",
+		merch: "Merchandise",
+		stationery: "Stationery",
+		color: "Color identity",
+	};
+	const kindLabel = { cup: "Gelas take-away", signbox: "Sign box", tote: "Tote bag", tshirt: "Kaos", stationery: "Stationery", logo: "Logo" };
 
 	/* ---------- color helpers ---------- */
 	function hexToRgb(hex) {
@@ -28,42 +34,36 @@
 		const f = (x) => Math.round(((1 - x - k) / (1 - k)) * 100);
 		return [f(R), f(G), f(B), Math.round(k * 100)];
 	}
-	function luminance(hex) {
-		const [r, g, b] = hexToRgb(hex).map((v) => {
+	function luminance(rgb) {
+		const [r, g, b] = rgb.map((v) => {
 			v /= 255;
 			return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
 		});
 		return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 	}
-	// The page seed is the brand's "seed" field, or its first color.
-	const seedOf = (p) => p.seed || p.colors[0].hex;
-
-	let seedTimer;
-	function setSeed(hex) {
-		clearTimeout(seedTimer);
-		seedTimer = setTimeout(() => {
-			root.style.setProperty("--seed", hex);
-			requestAnimationFrame(() => {
-				const meta = $('meta[name="theme-color"]');
-				if (meta) meta.content = getComputedStyle(document.body).backgroundColor;
-			});
-		}, 40);
+	const contrast = (a, b) => {
+		const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m);
+		return (x + 0.05) / (y + 0.05);
+	};
+	const cssRgb = (c) => (c.match(/\d+(\.\d+)?/g) || [0, 0, 0]).slice(0, 3).map(Number);
+	// The brand color used for chapter numbers: the first palette color
+	// (in the brand's own order) that reads as large text (3:1) on the page.
+	function brandAccent(p) {
+		const bg = cssRgb(getComputedStyle(document.body).backgroundColor);
+		const hit = p.colors.find((c) => contrast(hexToRgb(c.hex), bg) >= 3);
+		return hit ? hit.hex : "";
 	}
 
-	/* ---------- theme toggle ---------- */
+	/* ---------- theme ---------- */
 	function initTheme() {
 		const btn = $("[data-theme-toggle]");
 		const isDark = () =>
 			root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
 		btn.addEventListener("click", () => {
 			const next = isDark() ? "light" : "dark";
-			const apply = () => {
-				root.dataset.theme = next;
-				store.set("theme", next);
-				localStorage.setItem("theme", next);
-			};
-			if (document.startViewTransition && !reduceMotion) document.startViewTransition(apply);
-			else apply();
+			root.dataset.theme = next;
+			try { localStorage.setItem("theme", next); } catch {}
+			if (current) $("[data-viewer]").style.setProperty("--brand", brandAccent(byId(current)) || "var(--text)");
 		});
 	}
 
@@ -71,8 +71,8 @@
 	let toastTimer;
 	function toast(msg) {
 		const t = $("[data-toast]");
-		const dlg = $("[data-detail]");
-		const host = dlg && dlg.open ? dlg : document.body;
+		const dlg = $("[data-viewer]");
+		const host = dlg.open ? dlg : document.body;
 		if (t.parentNode !== host) host.appendChild(t);
 		t.textContent = msg;
 		t.classList.add("show");
@@ -80,167 +80,103 @@
 		toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
 	}
 
-	/* ---------- site info ---------- */
-	const firstName = () => site.name.split(" ")[0];
-	const waLink = (msg) =>
-		`https://wa.me/${site.whatsapp}?text=${encodeURIComponent(msg || site.whatsappMessage)}`;
-
-	function avatarHtml() {
-		return site.photo
-			? `<img src="${esc(site.photo)}" alt="" />`
-			: `<span>${esc(site.initials)}</span>`;
+	/* ---------- images ---------- */
+	// "name-1600.webp" automatically gets "name-800.webp" as a smaller source.
+	function img(src, alt, p, eager = false) {
+		const o = typeof src === "string" ? { src } : src;
+		const size = o.width ? [o.width, o.height] : p && p.imageSize;
+		let srcset = o.srcset;
+		if (!srcset && /-1600\.(webp|jpe?g|png)$/.test(o.src)) {
+			srcset = `${o.src.replace(/-1600\./, "-800.")} 800w, ${o.src} 1600w`;
+		}
+		const attrs = [
+			`src="${esc(o.src)}"`,
+			`alt="${esc(o.alt || alt || "")}"`,
+			srcset && `srcset="${esc(srcset)}"`,
+			srcset && `sizes="${esc(o.sizes || "(min-width: 1360px) 900px, (min-width: 860px) 66vw, 100vw")}"`,
+			size && `width="${+size[0]}" height="${+size[1]}"`,
+			eager ? 'fetchpriority="high"' : 'loading="lazy"',
+		].filter(Boolean);
+		return `<img ${attrs.join(" ")} decoding="async" />`;
 	}
 
+	// Legacy "images" array: [cover, logo, ...mockups]. Falls back to drawings.
+	function visual(p, kind, i = 0) {
+		const im = p.images && p.images[i];
+		if (im) return img(im, `${p.name}: ${kindLabel[kind] || "karya"}`, p);
+		return Mockups.draw[kind](p);
+	}
+	const coverKind = (p) => (p.tags.includes("signage") && !p.tags.includes("mockup") ? "signbox" : p.mockups?.[0] || "logo");
+	const coverHtml = (p, eager) =>
+		p.cover ? img(p.cover, p.coverAlt || p.name, p, eager) : visual(p, coverKind(p), 0);
+	const hoverHtml = (p) => (p.hover ? img(p.hover, "", p) : visual(p, "logo", 1));
+
+	/* ---------- site info ---------- */
+	const firstName = () => site.name.split(" ")[0];
+	const waLink = (msg) => `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(msg || site.whatsappMessage)}`;
+
 	function fillSite() {
-		if (site.seed) {
-			baseSeed = site.seed;
-			root.style.setProperty("--seed", site.seed);
-		}
 		$$("[data-name]").forEach((el) => (el.textContent = site.name));
 		$$("[data-initials]").forEach((el) => (el.textContent = site.initials));
 		$$("[data-role]").forEach((el) => (el.textContent = site.role));
-		$$("[data-city]").forEach((el) => (el.textContent = site.city));
-		$$("[data-avatar]").forEach((el) => (el.innerHTML = avatarHtml()));
 		$$("[data-avail]").forEach((el) => (el.hidden = !site.available));
+		if (site.lead) $("[data-lead]").textContent = site.lead;
+		$$("[data-avatar]").forEach(
+			(el) => (el.innerHTML = site.photo ? `<img src="${esc(site.photo)}" alt="" />` : esc(site.initials)),
+		);
 		$$("[data-wa]").forEach((el) => {
 			el.href = waLink();
 			el.target = "_blank";
 			el.rel = "noopener";
 		});
 		$$("[data-email]").forEach((el) => (el.href = `mailto:${site.email}`));
+		$$("[data-email-text]").forEach((el) => (el.textContent = site.email));
 		$$("[data-instagram]").forEach((el) => (el.href = site.instagram));
 		$$("[data-behance]").forEach((el) => (el.href = site.behance));
 		$$("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
 
-		const statHtml = site.stats
-			.map(
-				(s) =>
-					`<div><dt>${esc(s.label)}</dt><dd><span data-count="${s.value}">${reduceMotion ? s.value : 0}</span>${esc(s.suffix)}</dd></div>`,
-			)
+		$("[data-stats]").innerHTML = site.stats
+			.map((s) => `<div><dt>${esc(s.label)}</dt><dd>${esc(s.value)}${esc(s.suffix)}</dd></div>`)
 			.join("");
-		$("[data-stats]").innerHTML = statHtml;
-		$("[data-profile-stats]").innerHTML = statHtml;
-		if (!reduceMotion) countUp(document);
-
-		$("[data-bio]").innerHTML = (site.bio || []).map((p) => `<p>${esc(p)}</p>`).join("");
+		$("[data-bio]").innerHTML = (site.bio || []).map((t) => `<p>${esc(t)}</p>`).join("");
 		$("[data-tools]").innerHTML = (site.tools || []).map((t) => `<li>${esc(t)}</li>`).join("");
-		$("[data-clients]").innerHTML = projects
-			.map(
-				(p) =>
-					`<li><button data-open="${p.id}" style="--brand:${seedOf(p)}"><svg viewBox="0 0 100 100" aria-hidden="true">${Mockups.markShape(p.mark.shape, "currentColor", "var(--brand)")}</svg>${esc(p.name)}</button></li>`,
-			)
-			.join("");
 
 		$("[data-packages]").innerHTML = site.packages
 			.map(
 				(p) => `<article class="pkg${p.featured ? " featured" : ""}">
-				${p.featured ? '<span class="badge">Paling dipilih</span>' : ""}
-				<h3>${esc(p.name)}</h3>
+				<div class="pkg-top"><h3>${esc(p.name)}</h3>${p.featured ? '<span class="badge">Paling dipilih</span>' : ""}</div>
 				<p class="price">${esc(p.price)}</p>
-				<p class="pkg-desc">${esc(p.desc)}</p>
+				<p class="muted">${esc(p.desc)}</p>
 				<ul>${p.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>
-				<a class="btn ${p.featured ? "primary" : "ghost"}" target="_blank" rel="noopener"
+				<a class="btn ${p.featured ? "btn-solid" : "btn-line"}" target="_blank" rel="noopener"
 					href="${waLink(`Halo Kak ${firstName()}, saya tertarik dengan paket ${p.name}. Boleh tanya-tanya dulu?`)}">Pesan paket ${esc(p.name)}</a>
 			</article>`,
 			)
 			.join("");
 	}
 
-	function countUp(scope) {
-		const io = new IntersectionObserver((entries) => {
-			for (const e of entries) {
-				if (!e.isIntersecting) continue;
-				io.unobserve(e.target);
-				const el = e.target, end = +el.dataset.count, t0 = performance.now();
-				const step = (t) => {
-					const k = Math.min(1, (t - t0) / 1200);
-					el.textContent = Math.round(end * (1 - (1 - k) ** 3));
-					if (k < 1) requestAnimationFrame(step);
-				};
-				requestAnimationFrame(step);
-			}
-		});
-		$$("[data-count]", scope).forEach((el) => io.observe(el));
-	}
-
-	/* ---------- visuals ---------- */
-	function visual(p, kind, i = 0) {
-		const img = p.images && p.images[i];
-		if (img) {
-			const o = typeof img === "string" ? { src: img } : img;
-			const alt = o.alt || `${p.name}: ${kindLabel[kind] || "karya"}`;
-			const attrs = [
-				`src="${esc(o.src)}"`,
-				`alt="${esc(alt)}"`,
-				o.srcset && `srcset="${esc(o.srcset)}"`,
-				o.srcset && `sizes="${esc(o.sizes || "(min-width: 1100px) 1000px, 100vw")}"`,
-				o.width && `width="${+o.width}"`,
-				o.height && `height="${+o.height}"`,
-			].filter(Boolean).join(" ");
-			return `<img ${attrs} loading="lazy" decoding="async" />`;
-		}
-		return Mockups.draw[kind](p);
-	}
-
-	function heroArt() {
-		const picks = [
-			[projects[0], "cup"],
-			[projects[1] || projects[0], "logo"],
-			[projects[2] || projects[0], "signbox"],
-		];
-		picks.forEach(([p, kind], i) => {
-			const slot = $(`[data-hero-slot="${i}"]`);
-			if (!slot || !p) return;
-			slot.innerHTML = visual(p, kind);
-			slot.addEventListener("pointerenter", () => setSeed(seedOf(p)));
-			slot.addEventListener("pointerleave", () => setSeed(baseSeed));
-		});
-		const ring = $("[data-hero-swatches]");
-		ring.innerHTML = projects
-			.slice(0, 6)
-			.map((p) => `<button style="--c:${seedOf(p)}" aria-label="Coba warna ${esc(p.name)}" data-seed="${seedOf(p)}"></button>`)
-			.join("");
-		ring.addEventListener("click", (e) => {
-			const b = e.target.closest("[data-seed]");
-			if (b) { baseSeed = b.dataset.seed; setSeed(baseSeed); }
-		});
-	}
-
 	/* ---------- grid ---------- */
-	const coverKind = (p) =>
-		p.tags.includes("mockup") ? p.mockups[0] : p.tags.includes("signage") ? "signbox" : p.mockups[0] || "logo";
-	const heart = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-9.2-9.3C1.7 7.4 3.9 4.5 7 4.5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.1 0 5.3 2.9 4.2 6.2C19.5 15.4 12 20 12 20Z"/></svg>`;
-
-	function cardHtml(p, i) {
-		return `<li class="card-li" data-id="${p.id}" style="--i:${i}">
-			<button class="card" data-open="${p.id}" style="--brand:${seedOf(p)}">
+	function cardHtml(p, i, opts = {}) {
+		const type = p.tags.includes("guideline") ? "Brand guideline" : tagLabel[p.tags[0]] || "Karya";
+		const meta = [p.client, p.year].filter(Boolean).join(" · ");
+		return `<li class="${opts.wide ? "wide" : ""}" data-id="${esc(p.id)}">
+			<button class="card" data-open="${esc(p.id)}">
 				<span class="card-media">
-					<span class="media-a">${visual(p, coverKind(p))}</span>
-					<span class="media-b">${visual(p, "logo", 1)}</span>
-					<span class="card-over"><span>${esc(p.name)}</span><span class="view">Lihat proyek →</span></span>
+					<span class="media-a">${coverHtml(p, opts.eager)}</span>
+					<span class="media-b" aria-hidden="true">${hoverHtml(p)}</span>
 				</span>
-				<span class="card-body">
-					<span class="card-title">${esc(p.name)}</span>
-					<span class="card-meta">${esc(p.client)} · ${esc(p.city)}</span>
-					<span class="card-foot">
-						<span class="dots" aria-hidden="true">${p.colors.map((c) => `<i style="background:${c.hex}"></i>`).join("")}</span>
-						<span class="liked-mark${liked.has(p.id) ? " on" : ""}" data-liked-mark="${p.id}" aria-label="Disukai">${heart}</span>
-					</span>
+				<span class="card-cap">
+					<span class="card-title"><span class="num">${pad(i + 1)}</span>${esc(p.name)} <span class="muted">— ${esc(type)}</span><span class="card-arrow" aria-hidden="true">→</span></span>
+					<span class="card-meta">${esc(meta)}</span>
 				</span>
 			</button>
 		</li>`;
 	}
 
 	function renderGrid() {
-		const grid = $("[data-grid]");
-		grid.innerHTML = projects.map(cardHtml).join("");
-		const hoverSeed = (e) => {
-			const card = e.target.closest("[data-open]");
-			if (card) setSeed(seedOf(byId(card.dataset.open)));
-		};
-		grid.addEventListener("pointerover", hoverSeed);
-		grid.addEventListener("focusin", hoverSeed);
-		grid.addEventListener("pointerleave", () => current || setSeed(baseSeed));
+		$("[data-grid]").innerHTML = projects
+			.map((p, i) => cardHtml(p, i, { wide: i === 0 || p.featured, eager: i === 0 }))
+			.join("");
 		document.addEventListener("click", (e) => {
 			const card = e.target.closest("[data-open]");
 			if (card) openDetail(card.dataset.open);
@@ -248,155 +184,151 @@
 	}
 
 	function initFilters() {
-		const chips = $$("[data-filter]");
-		const search = $("[data-search]");
-		let filter = "all";
-		const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-
-		const apply = () => {
-			const q = norm(search.value.trim());
+		const used = new Set(projects.flatMap((p) => p.tags));
+		const keys = ["all", ...Object.keys(tagLabel).filter((k) => used.has(k))];
+		const bar = $("[data-filters]");
+		bar.innerHTML = keys
+			.map((k) => `<button class="tab" data-filter="${k}" aria-pressed="${k === "all"}">${k === "all" ? "Semua" : tagLabel[k]}</button>`)
+			.join("");
+		bar.addEventListener("click", (e) => {
+			const b = e.target.closest("[data-filter]");
+			if (!b) return;
+			$$("[data-filter]", bar).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+			const f = b.dataset.filter;
 			let shown = 0;
-			for (const li of $$(".card-li")) {
-				const p = byId(li.dataset.id);
-				const hay = norm([p.name, p.client, p.city, p.summary, ...p.colors.map((c) => c.name)].join(" "));
-				const ok = (filter === "all" || p.tags.includes(filter)) && (!q || hay.includes(q));
+			for (const li of $$("[data-grid] > li")) {
+				const ok = f === "all" || byId(li.dataset.id).tags.includes(f);
 				li.hidden = !ok;
 				if (ok) shown++;
 			}
 			$("[data-count-label]").textContent = `${shown} dari ${projects.length} karya`;
-			$("[data-empty]").hidden = shown > 0;
-		};
-		const run = (fn) => {
-			if (document.startViewTransition && !reduceMotion) document.startViewTransition(fn);
-			else fn();
-		};
-
-		chips.forEach((chip) =>
-			chip.addEventListener("click", () => {
-				filter = chip.dataset.filter;
-				chips.forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
-				run(apply);
-			}),
-		);
-		search.addEventListener("input", apply);
-		$("[data-reset]").addEventListener("click", () => {
-			search.value = "";
-			chips[0].click();
 		});
-		apply();
 	}
 
-	/* ---------- project viewer ---------- */
+	/* ---------- case study ---------- */
 	const byId = (id) => projects.find((p) => p.id === id);
-	const kindLabel = { cup: "Gelas take-away", signbox: "Sign box", tote: "Tote bag", tshirt: "Kaos / merchandise", stationery: "Stationery", logo: "Logo" };
-	const tagLabel = { logo: "Logo", mockup: "Mockup produk", signage: "Sign box", merch: "Merchandise", stationery: "Stationery", color: "Color identity" };
+
+	function swatchesHtml(p) {
+		return `<p class="hint">Ketuk warna untuk menyalin kode HEX.</p>
+			<div class="swatches">${p.colors
+				.map((c) => {
+					const rgb = hexToRgb(c.hex), cmyk = rgbToCmyk(rgb);
+					const ink = luminance(rgb) > 0.4 ? "#111110" : "#ffffff";
+					return `<button class="sw" data-copy="${c.hex}" style="--c:${c.hex};--ink:${ink}" aria-label="Salin ${esc(c.name)} ${c.hex}">
+						<span class="sw-name">${esc(c.name)}</span>
+						<span class="sw-code">${c.hex}</span>
+						<span class="sw-sub">RGB ${rgb.join(" ")}</span>
+						<span class="sw-sub">CMYK ${cmyk.join(" ")}</span>
+					</button>`;
+				})
+				.join("")}</div>`;
+	}
+
+	// Projects without "chapters" get the same guideline structure from
+	// their logo shape, palette and mockups.
+	function chaptersOf(p) {
+		if (p.chapters) return p.chapters;
+		const r = Mockups.roles(p);
+		const onDark = luminance(hexToRgb(r.b)) < 0.2 ? r.b : "#111110";
+		const variants = `<div class="variants">
+			<div style="background:${r.light}"><svg viewBox="0 0 100 100" aria-hidden="true">${Mockups.markShape(p.mark.shape, r.b, r.a)}</svg><span style="color:${r.b}">Latar terang</span></div>
+			<div style="background:${onDark}"><svg viewBox="0 0 100 100" aria-hidden="true">${Mockups.markShape(p.mark.shape, r.light, r.a)}</svg><span style="color:${r.light}">Latar gelap</span></div>
+			<div style="background:${r.a}"><svg viewBox="0 0 100 100" aria-hidden="true">${Mockups.markShape(p.mark.shape, r.light, r.b)}</svg><span style="color:${r.light}">Warna utama</span></div>
+		</div>`;
+		return [
+			{ title: "Logo", text: p.story, html: `<figure>${visual(p, "logo", 1)}</figure>${variants}` },
+			{ title: "Color identity", text: "Palet warna brand beserta kode HEX, RGB, dan CMYK untuk digital dan cetak.", swatches: true },
+			{
+				title: "Application",
+				text: "Penerapan logo dan warna di media yang dipakai sehari-hari.",
+				html: (p.mockups || [])
+					.map((k, i) => `<figure>${visual(p, k, i + 2)}<figcaption>${esc(kindLabel[k] || k)}</figcaption></figure>`)
+					.join(""),
+			},
+		];
+	}
 
 	function detailHtml(p) {
-		const r = Mockups.roles(p);
-		const c = [r.a, r.b, r.light];
-		const onDark = luminance(r.b) < 0.2 ? r.b : "#14110f";
-		const extra = p.images && p.images.length > 2 + p.mockups.length ? p.images.slice(2 + p.mockups.length) : [];
+		const chapters = chaptersOf(p);
 		const idx = projects.indexOf(p);
-		const more = projects.filter((x) => x !== p).slice(0, 3);
-		const tools = p.tools || site.tools || [];
+		const next = [1, 2].map((k) => projects[(idx + k) % projects.length]).filter((x) => x !== p);
+		const meta = [
+			["Klien", p.client],
+			["Lokasi", p.city],
+			["Tahun", p.year],
+			["Lingkup", p.role || p.tags.map((t) => tagLabel[t] || t).join(", ")],
+		].filter(([, v]) => v);
+		const id = (i) => `ch-${p.id}-${i + 1}`;
 
-		return `
-			<article class="v-doc">
-				<header class="v-head">
-					<p class="eyebrow">${esc(p.client)} · ${esc(p.city)} · ${p.year}</p>
-					<h2>${esc(p.name)}</h2>
-					<p class="lead">${esc(p.summary)}</p>
-				</header>
-
-				<div class="v-media">
-					<figure class="v-full">${visual(p, "logo", 1)}</figure>
-
-					<section class="v-block v-text">
-						<h3>Cerita di balik logo</h3>
-						<p>${esc(p.story)}</p>
-					</section>
-
-					<figure class="v-full variants">
-						<div style="background:${c[2]}"><svg viewBox="0 0 100 100">${Mockups.markShape(p.mark.shape, c[1], c[0])}</svg><figcaption style="color:${c[1]}">Latar terang</figcaption></div>
-						<div style="background:${onDark}"><svg viewBox="0 0 100 100">${Mockups.markShape(p.mark.shape, c[2], c[0])}</svg><figcaption style="color:${c[2]}">Latar gelap</figcaption></div>
-						<div style="background:${c[0]}"><svg viewBox="0 0 100 100">${Mockups.markShape(p.mark.shape, c[2], c[1])}</svg><figcaption style="color:${c[2]}">Warna utama</figcaption></div>
-					</figure>
-
-					<section class="v-block">
-						<h3>Color identity</h3>
-						<p class="hint">Ketuk warna untuk menyalin kode HEX.</p>
-						<div class="swatches">
-							${p.colors
-								.map((col) => {
-									const rgb = hexToRgb(col.hex), cmyk = rgbToCmyk(rgb);
-									const ink = luminance(col.hex) > 0.45 ? "#14110f" : "#fff";
-									return `<button class="sw" data-copy="${col.hex}" style="--c:${col.hex};--ink:${ink}">
-										<span class="sw-name">${esc(col.name)}</span>
-										<span class="sw-code">${col.hex}</span>
-										<span class="sw-sub">RGB ${rgb.join(" ")}</span>
-										<span class="sw-sub">CMYK ${cmyk.join(" ")}</span>
-									</button>`;
-								})
-								.join("")}
-						</div>
-					</section>
-
-					${p.mockups.map((k, i) => `<figure class="v-full">${visual(p, k, i + 2)}<figcaption>${kindLabel[k] || k}</figcaption></figure>`).join("")}
-					${extra.map((_, j) => `<figure class="v-full">${visual(p, "logo", 2 + p.mockups.length + j)}</figure>`).join("")}
+		return `<article class="v-doc">
+			<header class="v-head">
+				<p class="label">${esc(p.tags.includes("guideline") ? "Brand guideline" : "Studi kasus")} · ${pad(idx + 1)}</p>
+				<h2>${esc(p.name)}</h2>
+				<p class="lead">${esc(p.summary)}</p>
+			</header>
+			<dl class="v-meta">${meta.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+			<figure class="v-cover">${coverHtml(p, true)}</figure>
+			${p.chapters ? `<section class="v-story"><p class="label">Latar belakang</p><p>${esc(p.story)}</p></section>` : ""}
+			<nav class="v-toc" aria-label="Bab">${chapters
+				.map((c, i) => `<a href="#${id(i)}" data-toc="${id(i)}"><span>${pad(i + 1)}</span>${esc(c.title)}</a>`)
+				.join("")}</nav>
+			${chapters
+				.map((c, i) => {
+					const imgs = (c.images || [])
+						.map((src, j) => `<figure>${img(src, `${p.name}: ${c.title}, gambar ${j + 1}`, p)}</figure>`)
+						.join("");
+					return `<section class="chapter" id="${id(i)}" aria-labelledby="${id(i)}-t">
+						<header class="ch-head"><span class="ch-num" aria-hidden="true">${pad(i + 1)}</span><h3 id="${id(i)}-t">${esc(c.title)}</h3>${c.text ? `<p>${esc(c.text)}</p>` : ""}</header>
+						<div class="ch-body">${c.swatches ? swatchesHtml(p) : ""}${c.html || ""}${imgs}</div>
+					</section>`;
+				})
+				.join("")}
+			<footer class="v-end">
+				<div class="v-cta">
+					<p>Mau brand dengan aturan serapi ini?</p>
+					<a class="btn btn-solid" target="_blank" rel="noopener" href="${waLink(`Halo Kak ${firstName()}, saya lihat karya ${p.name} di portofolio Kakak dan ingin buat yang serupa untuk usaha saya.`)}">Chat via WhatsApp</a>
 				</div>
-
-				<footer class="v-info">
-					<div class="v-appreciate">
-						<button class="like-big" data-like aria-pressed="${liked.has(p.id)}">${heart}<span>${liked.has(p.id) ? "Disukai" : "Suka karya ini"}</span></button>
-						<p>${esc(p.name)} · ${p.year}</p>
-					</div>
-					<div class="v-meta">
-						<div><h4>Kategori</h4><ul class="tags">${p.tags.map((t) => `<li>${tagLabel[t] || t}</li>`).join("")}</ul></div>
-						<div><h4>Tools</h4><ul class="tags">${tools.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
-					</div>
-					<div class="d-cta">
-						<p>Mau brand dengan identitas serapi ini?</p>
-						<a class="btn primary" target="_blank" rel="noopener" href="${waLink(`Halo Kak ${firstName()}, saya lihat karya ${p.name} di portofolio Kakak dan ingin buat yang serupa untuk usaha saya.`)}">Chat via WhatsApp</a>
-					</div>
-					<section class="v-more">
-						<div class="v-more-head">
-							<h3>Karya lain dari <span>${esc(site.name)}</span></h3>
-							<span class="v-pos">${idx + 1} / ${projects.length}</span>
-						</div>
-						<ul class="grid small">${more.map(cardHtml).join("")}</ul>
-					</section>
-				</footer>
-			</article>`;
+				<section class="v-next" aria-label="Karya berikutnya">
+					<p class="label">Karya berikutnya</p>
+					<ul class="work">${next.map((x) => cardHtml(x, projects.indexOf(x))).join("")}</ul>
+				</section>
+			</footer>
+		</article>`;
 	}
 
-	function syncLike(id) {
-		const on = liked.has(id);
-		$$("[data-detail] [data-like]").forEach((b) => {
-			b.setAttribute("aria-pressed", String(on));
-			const label = b.querySelector("span:not(.sr)");
-			if (label) label.textContent = on ? "Disukai" : "Suka karya ini";
-		});
-		$$(`[data-liked-mark="${id}"]`).forEach((m) => m.classList.toggle("on", on));
+	let tocObserver;
+	function watchToc(dlg) {
+		tocObserver?.disconnect();
+		const links = $$("[data-toc]", dlg);
+		tocObserver = new IntersectionObserver(
+			(entries) => {
+				for (const e of entries) {
+					if (!e.isIntersecting) continue;
+					links.forEach((a) => a.setAttribute("aria-current", String(a.dataset.toc === e.target.id)));
+				}
+			},
+			{ root: dlg, rootMargin: "-30% 0px -60% 0px" },
+		);
+		$$(".chapter", dlg).forEach((s) => tocObserver.observe(s));
 	}
 
 	function openDetail(id, push = true) {
 		const p = byId(id);
 		if (!p) return;
-		const dlg = $("[data-detail]");
-		const render = () => {
-			current = id;
-			$("[data-v-title]").textContent = p.name;
-			$("[data-detail-body]").innerHTML = detailHtml(p);
-			syncLike(id);
-			dlg.scrollTop = 0;
-		};
-		setSeed(seedOf(p));
-		if (dlg.open && document.startViewTransition && !reduceMotion) document.startViewTransition(render);
-		else render();
+		const dlg = $("[data-viewer]");
+		current = id;
+		$("[data-v-title]").textContent = p.name;
+		$("[data-v-pos]").textContent = `${projects.indexOf(p) + 1} / ${projects.length}`;
+		$("[data-v-body]").innerHTML = detailHtml(p);
 		if (!dlg.open) {
 			dlg.showModal();
 			document.body.classList.add("locked");
 		}
+		dlg.style.setProperty("--brand", brandAccent(p) || "var(--text)");
+		dlg.scrollTop = 0;
+		$("[data-v-body]").focus({ preventScroll: true });
+		watchToc(dlg);
+		document.title = `${p.name} · ${site.name}`;
 		if (push) history.pushState({ id }, "", `#karya/${id}`);
 	}
 
@@ -407,28 +339,27 @@
 	}
 
 	function initDetail() {
-		const dlg = $("[data-detail]");
+		const dlg = $("[data-viewer]");
+		const baseTitle = document.title;
 		$("[data-close]").addEventListener("click", () => dlg.close());
 		$("[data-prev]").addEventListener("click", () => step(-1));
 		$("[data-next]").addEventListener("click", () => step(1));
 		dlg.addEventListener("keydown", (e) => {
-			if (e.target.matches("input, textarea")) return;
 			if (e.key === "ArrowLeft") step(-1);
 			if (e.key === "ArrowRight") step(1);
 		});
 		dlg.addEventListener("click", (e) => {
+			const toc = e.target.closest("[data-toc]");
+			if (toc) {
+				e.preventDefault();
+				$(`#${toc.dataset.toc}`, dlg).scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+			}
 			const sw = e.target.closest("[data-copy]");
 			if (sw) {
 				navigator.clipboard?.writeText(sw.dataset.copy).then(
 					() => toast(`${sw.dataset.copy} disalin`),
 					() => toast(sw.dataset.copy),
 				);
-			}
-			if (e.target.closest("[data-like]") && current) {
-				liked.has(current) ? liked.delete(current) : liked.add(current);
-				store.set("liked", [...liked]);
-				syncLike(current);
-				if (liked.has(current)) toast("Ditandai sebagai favorit");
 			}
 			if (e.target.closest("[data-share]") && current) {
 				const p = byId(current);
@@ -440,8 +371,9 @@
 		});
 		dlg.addEventListener("close", () => {
 			current = null;
+			tocObserver?.disconnect();
 			document.body.classList.remove("locked");
-			setSeed(baseSeed);
+			document.title = baseTitle;
 			if (location.hash.startsWith("#karya/")) history.pushState(null, "", "#karya");
 		});
 		const fromHash = () => {
@@ -464,9 +396,10 @@
 						io.unobserve(e.target);
 					}
 				}),
-			{ rootMargin: "0px 0px -8% 0px" },
+			{ rootMargin: "0px 0px -6% 0px" },
 		);
-		$$("main .sec-head, main .card-li, .pkg, .steps li, .profile").forEach((el) => {
+		$$("main .sec-head, [data-grid] > li, .pkg, .steps li, .split-body").forEach((el) => {
+			if (el.getBoundingClientRect().top < innerHeight) return;
 			el.classList.add("reveal");
 			io.observe(el);
 		});
@@ -482,7 +415,6 @@
 			site = s;
 			projects = p;
 			fillSite();
-			heroArt();
 			renderGrid();
 			initFilters();
 			initDetail();
@@ -491,6 +423,6 @@
 		.catch((err) => {
 			console.error(err);
 			$("[data-grid]").innerHTML =
-				'<li class="error">Karya belum bisa dimuat. Muat ulang halaman, atau buka lewat server (bukan file langsung).</li>';
+				'<li class="note">Karya belum bisa dimuat. Muat ulang halaman, atau buka lewat server (bukan file langsung).</li>';
 		});
 })();

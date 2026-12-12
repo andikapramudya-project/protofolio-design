@@ -1,13 +1,16 @@
 # Portofolio Desain Grafis Aditya Mahmud
 
-Situs portofolio statis (HTML, CSS, JS biasa tanpa build) untuk logo, logo icon,
+Situs portofolio statis (HTML, CSS, JS biasa tanpa build) untuk brand guideline, logo,
 mockup produk, dan color identity. Di-host gratis di GitHub Pages.
 
-Rujukan desain: ColorBlendr (warna dinamis) dan Behance (tampilan bersih dan interaktif).
+Gaya: **Studio Editorial**. Latar netral (putih tulang / hitam), satu jenis huruf (Inter),
+dan warna hanya datang dari karya. Halaman studi kasus mengikuti struktur brand guideline
+Aditya: 01 Logo, 02 Color identity, 03 Typography, 04 Supergrafis, 05 Mood color, 06 Application.
 
-- Seluruh warna halaman berasal dari satu warna *seed*. Saat sebuah karya di-hover atau dibuka, seluruh situs ikut berganti ke warna brand karya itu.
-- Karya dibuka dalam penampil layar penuh ala Behance: gambar panjang, tombol Suka (tersimpan di browser pengunjung), tombol Bagikan, navigasi sebelumnya/berikutnya (tombol panah atau keyboard ← →), dan daftar karya lainnya.
-- Grid karya dilengkapi filter, pencarian, dan overlay saat hover. Ada juga kartu profil di bagian Tentang serta tombol mode terang/gelap.
+- Grid karya dengan filter. Karya pertama (atau yang diberi `"featured": true`) tampil lebar.
+- Studi kasus layar penuh: info klien, cerita, daftar bab yang menempel di atas, palet warna yang bisa diklik untuk menyalin HEX, navigasi ← → antarkarya, dan tombol Bagikan.
+- Nomor bab otomatis memakai warna brand pertama yang cukup kontras dengan latar.
+- Mode terang/gelap, aman untuk pembaca layar dan pengguna yang mematikan animasi.
 
 ## Mengubah isi
 
@@ -15,61 +18,54 @@ Semua isi ada di folder `data/`, jadi tidak perlu menyentuh kode.
 
 ### `data/site.json`: profil, kontak & harga
 - `name`, `initials`, `role`: nama dan keterangan di header.
+- `lead` (opsional): kalimat di samping judul utama.
 - `whatsapp`: nomor WA dalam format internasional tanpa `+` (contoh `6281234567890`).
 - `whatsappMessage`: pesan otomatis saat pengunjung menekan tombol WA.
 - `instagram`, `behance`, `email`: tautan kontak.
 - `stats`: angka di hero.
 - `packages`: paket harga. Tambahkan `"featured": true` pada paket yang ingin disorot.
-- `seed`: warna dasar situs saat tidak ada karya yang di-hover.
 - `available`: `true` untuk menampilkan label "Menerima proyek baru".
-- `photo`: path foto profil (misalnya `assets/profile.webp`). Jika dikosongkan, yang tampil adalah inisial.
-- `bio`, `tools`: isi bagian Tentang. `tools` juga muncul di setiap karya, kecuali karya itu punya `tools` sendiri.
+- `photo`: path foto profil (misalnya `assets/profile.webp`, rasio 4:5). Jika dikosongkan, yang tampil adalah inisial.
+- `bio`, `tools`: isi bagian Tentang.
 
 ### `data/projects.json`: daftar karya
-Setiap karya (brand) berisi:
+
+Urutan di file = urutan di situs. Field umum:
 
 | Field | Isi |
 | --- | --- |
 | `id` | slug unik, dipakai di link `#karya/<id>` |
-| `name`, `client`, `city`, `year` | info brand |
-| `tags` | filter: `logo`, `mockup`, `signage`, `merch`, `stationery`, `color` |
-| `summary`, `story` | ringkasan dan cerita di balik logo |
-| `colors` | palet brand `{ "name", "hex" }`. Warna pertama menjadi warna situs saat karya ini di-hover (bisa diganti dengan field `seed`). |
-| `mark` | bentuk logo placeholder (`sun`, `leaf`, `basket`, `lens`, `drop`, `kawung`) |
-| `mockups` | jenis mockup placeholder: `cup`, `signbox`, `tote`, `tshirt`, `stationery` |
-| `images` | foto karya asli (lihat di bawah) |
+| `name`, `client`, `city`, `year` | info brand (`city` boleh kosong) |
+| `role` | lingkup pekerjaan, tampil di bagian "Lingkup" |
+| `tags` | filter: `guideline`, `logo`, `mockup`, `signage`, `merch`, `stationery`, `color` |
+| `featured` | `true` agar kartu tampil lebar |
+| `summary`, `story` | ringkasan dan latar belakang |
+| `colors` | palet brand `{ "name", "hex" }`, tampil sebagai kartu warna (HEX, RGB, CMYK) |
+| `cover`, `coverAlt` | gambar sampul kartu dan studi kasus |
+| `hover` | gambar yang muncul saat kartu di-hover |
+| `imageSize` | ukuran asli gambar, misalnya `[1600, 900]` (mencegah halaman melompat saat gambar dimuat) |
+| `chapters` | bab studi kasus (lihat di bawah) |
 
-### Menambahkan foto karya asli
-Simpan gambar di `assets/work/<id>/` (format WebP atau JPG, lebar sekitar 1600px, di bawah 300 KB),
-lalu isi `images` dengan urutan berikut:
+#### Karya asli dengan bab (contoh: Raw & Ripe)
 
-1. sampul kartu
-2. logo utama (tampil saat kartu di-hover dan di bagian atas detail)
-3. dan seterusnya: mockup, sesuai urutan `mockups`; foto tambahan ditampilkan di galeri
+Ekspor setiap halaman guideline sebagai gambar, simpan di `assets/work/<id>/`, lalu isi `chapters`:
 
 ```json
-"images": [
-  { "src": "assets/work/kopi-senja/cover.webp", "alt": "Gelas Kopi Senja" },
-  { "src": "assets/work/kopi-senja/logo.webp", "alt": "Logo Kopi Senja" },
-  "assets/work/kopi-senja/cup.webp"
+"chapters": [
+  { "title": "Logo", "text": "Penjelasan singkat bab ini.", "images": ["assets/work/raw-ripe/04-1600.webp"] },
+  { "title": "Color identity", "text": "...", "swatches": true, "images": ["assets/work/raw-ripe/11-1600.webp"] }
 ]
 ```
 
-Supaya gambar tajam di layar retina tapi tetap ringan di HP, setiap gambar boleh diberi
-beberapa ukuran lewat `srcset`, plus `width`/`height` ukuran aslinya (mencegah halaman "melompat" saat gambar dimuat):
+- `"swatches": true` menampilkan kartu warna dari `colors` di bab itu.
+- Tips ukuran: simpan dua versi WebP, `nama-1600.webp` dan `nama-800.webp`. Situs otomatis memakai versi 800px di HP. Usahakan di bawah 150 KB per gambar.
+- Gambar bisa juga ditulis sebagai objek `{ "src", "alt", "srcset", "width", "height" }`.
 
-```json
-{
-  "src": "assets/work/kopi-senja/cup-1600.webp",
-  "srcset": "assets/work/kopi-senja/cup-800.webp 800w, assets/work/kopi-senja/cup-1600.webp 1600w",
-  "width": 1600, "height": 1200,
-  "alt": "Gelas take-away Kopi Senja dengan logo matahari oranye"
-}
-```
+#### Karya contoh tanpa foto
 
-Tulis `alt` sebagai deskripsi singkat isi gambar. Jika kosong, situs memakai "Nama brand: jenis mockup".
-
-Selama `images` kosong, situs menggambar placeholder dari bentuk logo dan palet warnanya.
+Karya yang belum punya `chapters` digambar otomatis dari `mark` (bentuk logo: `sun`, `leaf`, `basket`, `lens`, `drop`, `kawung`),
+`colors`, dan `mockups` (`cup`, `signbox`, `tote`, `tshirt`, `stationery`), dengan bab Logo, Color identity, dan Application.
+Ganti karya contoh ini dengan karya asli sebelum situs dibagikan.
 
 ## Menjalankan di komputer
 
@@ -90,4 +86,4 @@ Setelah domain final diketahui (misalnya domain sendiri), ganti alamat `andikapr
 di `index.html` (tag `canonical`, `og:url`, `og:image`, JSON-LD), `robots.txt`, dan `sitemap.xml`.
 Gambar preview saat link dibagikan ada di `assets/og-image.png` (1200×630).
 
-Font: Plus Jakarta Sans & Instrument Serif (SIL Open Font License).
+Font: Inter (SIL Open Font License).
