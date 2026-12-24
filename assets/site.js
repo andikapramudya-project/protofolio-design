@@ -59,10 +59,16 @@
 		const btn = $("[data-theme-toggle]");
 		const isDark = () =>
 			root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+		// Keeps the phone's browser bar the same color as the page.
+		const syncThemeColor = () => {
+			if (root.dataset.theme) $$('meta[name="theme-color"]').forEach((m) => (m.content = isDark() ? "#0f0f0e" : "#fafaf8"));
+		};
+		syncThemeColor();
 		btn.addEventListener("click", () => {
 			const next = isDark() ? "light" : "dark";
 			root.dataset.theme = next;
 			try { localStorage.setItem("theme", next); } catch {}
+			syncThemeColor();
 			if (current) $("[data-viewer]").style.setProperty("--brand", brandAccent(byId(current)) || "var(--text)");
 		});
 	}
@@ -118,11 +124,13 @@
 	function fillSite() {
 		$$("[data-name]").forEach((el) => (el.textContent = site.name));
 		$$("[data-initials]").forEach((el) => (el.textContent = site.initials));
-		$$("[data-role]").forEach((el) => (el.textContent = site.role));
 		$$("[data-avail]").forEach((el) => (el.hidden = !site.available));
 		if (site.lead) $("[data-lead]").textContent = site.lead;
 		$$("[data-avatar]").forEach(
-			(el) => (el.innerHTML = site.photo ? `<img src="${esc(site.photo)}" alt="" />` : esc(site.initials)),
+			(el) => {
+				el.hidden = !site.photo;
+				if (site.photo) el.innerHTML = `<img src="${esc(site.photo)}" alt="Foto ${esc(site.name)}" loading="lazy" />`;
+			},
 		);
 		$$("[data-wa]").forEach((el) => {
 			el.href = waLink();
@@ -135,7 +143,9 @@
 		$$("[data-behance]").forEach((el) => (el.href = site.behance));
 		$$("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
 
-		$("[data-stats]").innerHTML = site.stats
+		const stats = site.stats || [];
+		$("[data-stats]").hidden = !stats.length;
+		$("[data-stats]").innerHTML = stats
 			.map((s) => `<div><dt>${esc(s.label)}</dt><dd>${esc(s.value)}${esc(s.suffix)}</dd></div>`)
 			.join("");
 		$("[data-bio]").innerHTML = (site.bio || []).map((t) => `<p>${esc(t)}</p>`).join("");
@@ -144,7 +154,7 @@
 		$("[data-packages]").innerHTML = site.packages
 			.map(
 				(p) => `<article class="pkg${p.featured ? " featured" : ""}">
-				<div class="pkg-top"><h3>${esc(p.name)}</h3>${p.featured ? '<span class="badge">Paling dipilih</span>' : ""}</div>
+				<div class="pkg-top"><h3>${esc(p.name)}</h3>${p.featured ? '<span class="badge">Disarankan</span>' : ""}</div>
 				<p class="price">${esc(p.price)}</p>
 				<p class="muted">${esc(p.desc)}</p>
 				<ul>${p.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>
@@ -155,37 +165,108 @@
 			.join("");
 	}
 
+	/* ---------- hero showcase ---------- */
+	const smooth = () => (reduceMotion ? "auto" : "smooth");
+	// Index of the slide nearest the left edge of a horizontal snap track.
+	const slideAt = (track) => Math.round(track.scrollLeft / track.clientWidth);
+	const goTo = (track, i, behavior = smooth()) => track.scrollTo({ left: i * track.clientWidth, behavior });
+
+	function initShowcase() {
+		const show = site.showcase;
+		const stage = $("[data-stage]");
+		const p = show && byId(show.project);
+		if (!p) return stage.remove();
+		const track = $("[data-stage-track]");
+		const chips = $("[data-stage-chips]");
+		const sizes = "(min-width: 960px) 58vw, 100vw";
+		track.innerHTML = show.items
+			.map((o, i) => `<li>${img({ sizes, ...o }, o.label, p, i === 0)}</li>`)
+			.join("");
+		chips.innerHTML = show.items
+			.map((o, i) => `<button class="chip" data-slide="${i}" aria-pressed="${i === 0}">${esc(o.label)}</button>`)
+			.join("");
+		stage.insertAdjacentHTML(
+			"beforeend",
+			`<p class="stage-cap">Logo ${esc(p.name)} untuk ${esc(p.client.toLowerCase())}. <button class="link" data-open="${esc(p.id)}">Buka studi kasus</button></p>`,
+		);
+		const buttons = $$("[data-slide]", chips);
+		let active = 0;
+		const mark = (i) => {
+			if (i === active || !buttons[i]) return;
+			active = i;
+			buttons.forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+			const b = buttons[i];
+			chips.scrollTo({ left: b.offsetLeft - (chips.clientWidth - b.offsetWidth) / 2, behavior: smooth() });
+		};
+		track.addEventListener("scroll", () => mark(slideAt(track)), { passive: true });
+		chips.addEventListener("click", (e) => {
+			const b = e.target.closest("[data-slide]");
+			if (b) goTo(track, +b.dataset.slide);
+		});
+		addEventListener("resize", () => goTo(track, active, "instant"));
+	}
+
 	/* ---------- grid ---------- */
-	function cardHtml(p, i, opts = {}) {
-		const type = p.tags.includes("guideline") ? "Brand guideline" : tagLabel[p.tags[0]] || "Karya";
-		const meta = [p.client, p.year].filter(Boolean).join(" · ");
-		return `<li class="${opts.wide ? "wide" : ""}" data-id="${esc(p.id)}">
-			<button class="card" data-open="${esc(p.id)}">
-				<span class="card-media">
-					<span class="media-a">${coverHtml(p, opts.eager)}</span>
-					<span class="media-b" aria-hidden="true">${hoverHtml(p)}</span>
+	const typeOf = (p) => (p.tags.includes("guideline") ? "Brand guideline" : tagLabel[p.tags[0]] || "Karya");
+
+	function cardHtml(p, opts = {}) {
+		const media = `<span class="card-media">
+				<span class="media-a">${coverHtml(p)}</span>
+				${opts.lead ? "" : `<span class="media-b" aria-hidden="true">${hoverHtml(p)}</span>`}
+			</span>`;
+		const meta = [p.client, p.city].filter(Boolean).join(", ");
+		if (opts.lead) {
+			return `<li class="lead-item" data-id="${esc(p.id)}"><button class="card card-lead" data-open="${esc(p.id)}">
+				${media}
+				<span class="card-body">
+					<span class="card-name">${esc(p.name)}</span>
+					<span class="card-sum">${esc(p.summary)}</span>
+					<span class="palette" aria-hidden="true">${p.colors.map((c) => `<i style="background:${esc(c.hex)}"></i>`).join("")}</span>
+					<span class="card-meta">${esc(typeOf(p))} untuk ${esc(meta.toLowerCase())}, ${esc(p.year)}</span>
+					<span class="btn btn-line">Buka studi kasus</span>
 				</span>
-				<span class="card-cap">
-					<span class="card-title"><span class="num">${pad(i + 1)}</span>${esc(p.name)} <span class="muted">— ${esc(type)}</span><span class="card-arrow" aria-hidden="true">→</span></span>
-					<span class="card-meta">${esc(meta)}</span>
-				</span>
-			</button>
-		</li>`;
+			</button></li>`;
+		}
+		return `<li data-id="${esc(p.id)}"><button class="card" data-open="${esc(p.id)}">
+			${media}
+			<span class="card-cap">
+				<span class="card-title">${esc(p.name)}</span>
+				${p.concept ? '<span class="tag">Contoh konsep</span>' : ""}
+				<span class="card-meta">${esc(meta)}</span>
+			</span>
+		</button></li>`;
 	}
 
 	function renderGrid() {
-		$("[data-grid]").innerHTML = projects
-			.map((p, i) => cardHtml(p, i, { wide: i === 0 || p.featured, eager: i === 0 }))
-			.join("");
+		$("[data-grid]").innerHTML = projects.map((p) => cardHtml(p, { lead: p.featured })).join("");
 		document.addEventListener("click", (e) => {
 			const card = e.target.closest("[data-open]");
-			if (card) openDetail(card.dataset.open);
+			if (card) openFrom(card);
+		});
+	}
+
+	// Opens a case study and lets the clicked image grow into its cover.
+	function openFrom(card) {
+		const id = card.dataset.open;
+		const media = $(".card-media", card);
+		if (!media || reduceMotion || !document.startViewTransition || $("[data-viewer]").open) return openDetail(id);
+		media.style.viewTransitionName = "cover";
+		const t = document.startViewTransition(() => {
+			media.style.viewTransitionName = "";
+			openDetail(id);
+			$(".v-cover").style.viewTransitionName = "cover";
+		});
+		t.finished.finally(() => {
+			const cover = $(".v-cover");
+			if (cover) cover.style.viewTransitionName = "";
 		});
 	}
 
 	function initFilters() {
 		const used = new Set(projects.flatMap((p) => p.tags));
-		const keys = ["all", ...Object.keys(tagLabel).filter((k) => used.has(k))];
+		// A tag every project has would filter nothing, so it gets no button.
+		const useful = (k) => used.has(k) && !projects.every((p) => p.tags.includes(k));
+		const keys = ["all", ...Object.keys(tagLabel).filter(useful)];
 		const bar = $("[data-filters]");
 		bar.innerHTML = keys
 			.map((k) => `<button class="tab" data-filter="${k}" aria-pressed="${k === "all"}">${k === "all" ? "Semua" : tagLabel[k]}</button>`)
@@ -194,6 +275,7 @@
 			const b = e.target.closest("[data-filter]");
 			if (!b) return;
 			$$("[data-filter]", bar).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+			b.scrollIntoView({ inline: "center", block: "nearest", behavior: smooth() });
 			const f = b.dataset.filter;
 			let shown = 0;
 			for (const li of $$("[data-grid] > li")) {
@@ -253,30 +335,41 @@
 		const idx = projects.indexOf(p);
 		const next = [1, 2].map((k) => projects[(idx + k) % projects.length]).filter((x) => x !== p);
 		const meta = [
-			["Klien", p.client],
+			[p.concept ? "Jenis usaha" : "Klien", p.client],
 			["Lokasi", p.city],
 			["Tahun", p.year],
 			["Lingkup", p.role || p.tags.map((t) => tagLabel[t] || t).join(", ")],
 		].filter(([, v]) => v);
+		let zoomIndex = 0;
 		const id = (i) => `ch-${p.id}-${i + 1}`;
 
 		return `<article class="v-doc">
 			<header class="v-head">
-				<p class="label">${esc(p.tags.includes("guideline") ? "Brand guideline" : "Studi kasus")} · ${pad(idx + 1)}</p>
 				<h2>${esc(p.name)}</h2>
 				<p class="lead">${esc(p.summary)}</p>
+				${p.concept ? '<p class="v-note">Karya ini contoh konsep, bukan proyek klien.</p>' : ""}
 			</header>
 			<dl class="v-meta">${meta.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
 			<figure class="v-cover">${coverHtml(p, true)}</figure>
-			${p.chapters ? `<section class="v-story"><p class="label">Latar belakang</p><p>${esc(p.story)}</p></section>` : ""}
+			${p.chapters ? `<section class="v-story"><h3>Latar belakang</h3><p>${esc(p.story)}</p></section>` : ""}
 			<nav class="v-toc" aria-label="Bab">${chapters
 				.map((c, i) => `<a href="#${id(i)}" data-toc="${id(i)}"><span>${pad(i + 1)}</span>${esc(c.title)}</a>`)
 				.join("")}</nav>
 			${chapters
 				.map((c, i) => {
-					const imgs = (c.images || [])
-						.map((src, j) => `<figure>${img(src, `${p.name}: ${c.title}, gambar ${j + 1}`, p)}</figure>`)
+					// Long chapters start as a grid of 7; the rest opens on request.
+					const list = c.images || [];
+					const grid = list.length > 8;
+					const extra = grid ? list.length - 7 : 0;
+					const figs = list
+						.map((src, k) => {
+							const alt = `${p.name}: ${c.title}, gambar ${k + 1}`;
+							return `<figure${extra && k >= 7 ? " hidden" : ""}><button data-zoom="${zoomIndex++}" aria-label="Perbesar ${esc(alt)}">${img(src, alt, p)}</button></figure>`;
+						})
 						.join("");
+					const imgs =
+						(grid ? `<div class="ch-grid">${figs}</div>` : figs) +
+						(extra ? `<button class="btn btn-line more" data-more>Tampilkan ${extra} gambar lainnya</button>` : "");
 					return `<section class="chapter" id="${id(i)}" aria-labelledby="${id(i)}-t">
 						<header class="ch-head"><span class="ch-num" aria-hidden="true">${pad(i + 1)}</span><h3 id="${id(i)}-t">${esc(c.title)}</h3>${c.text ? `<p>${esc(c.text)}</p>` : ""}</header>
 						<div class="ch-body">${c.swatches ? swatchesHtml(p) : ""}${c.html || ""}${imgs}</div>
@@ -286,11 +379,11 @@
 			<footer class="v-end">
 				<div class="v-cta">
 					<p>Mau brand dengan aturan serapi ini?</p>
-					<a class="btn btn-solid" target="_blank" rel="noopener" href="${waLink(`Halo Kak ${firstName()}, saya lihat karya ${p.name} di portofolio Kakak dan ingin buat yang serupa untuk usaha saya.`)}">Chat via WhatsApp</a>
+					<a class="btn btn-solid" target="_blank" rel="noopener" href="${waLink(`Halo Kak ${firstName()}, saya lihat karya ${p.name} di portofolio Kakak dan ingin buat yang serupa untuk usaha saya.`)}">Chat WhatsApp</a>
 				</div>
 				<section class="v-next" aria-label="Karya berikutnya">
-					<p class="label">Karya berikutnya</p>
-					<ul class="work">${next.map((x) => cardHtml(x, projects.indexOf(x))).join("")}</ul>
+					<h3>Karya berikutnya</h3>
+					<ul class="work">${next.map((x) => cardHtml(x)).join("")}</ul>
 				</section>
 			</footer>
 		</article>`;
@@ -304,7 +397,12 @@
 			(entries) => {
 				for (const e of entries) {
 					if (!e.isIntersecting) continue;
-					links.forEach((a) => a.setAttribute("aria-current", String(a.dataset.toc === e.target.id)));
+					links.forEach((a) => {
+						const on = a.dataset.toc === e.target.id;
+						a.setAttribute("aria-current", String(on));
+						const bar = a.parentNode;
+						if (on) bar.scrollTo({ left: a.offsetLeft - (bar.clientWidth - a.offsetWidth) / 2, behavior: smooth() });
+					});
 				}
 			},
 			{ root: dlg, rootMargin: "-30% 0px -60% 0px" },
@@ -320,7 +418,8 @@
 		$("[data-v-title]").textContent = p.name;
 		$("[data-v-pos]").textContent = `${projects.indexOf(p) + 1} / ${projects.length}`;
 		$("[data-v-body]").innerHTML = detailHtml(p);
-		if (!dlg.open) {
+		const wasOpen = dlg.open;
+		if (!wasOpen) {
 			dlg.showModal();
 			document.body.classList.add("locked");
 		}
@@ -329,7 +428,8 @@
 		$("[data-v-body]").focus({ preventScroll: true });
 		watchToc(dlg);
 		document.title = `${p.name} · ${site.name}`;
-		if (push) history.pushState({ id }, "", `#karya/${id}`);
+		// One history entry per visit, so the phone's back button closes the viewer.
+		if (push) history[wasOpen ? "replaceState" : "pushState"]({ viewer: wasOpen ? !!history.state?.viewer : true }, "", `#karya/${id}`);
 	}
 
 	function step(dir) {
@@ -354,6 +454,15 @@
 				e.preventDefault();
 				$(`#${toc.dataset.toc}`, dlg).scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
 			}
+			const more = e.target.closest("[data-more]");
+			if (more) {
+				const hidden = $$("figure[hidden]", more.parentNode);
+				hidden.forEach((f) => (f.hidden = false));
+				more.remove();
+				$("button", hidden[0]).focus({ preventScroll: true });
+			}
+			const zoom = e.target.closest("[data-zoom]");
+			if (zoom) openZoom(+zoom.dataset.zoom);
 			const sw = e.target.closest("[data-copy]");
 			if (sw) {
 				navigator.clipboard?.writeText(sw.dataset.copy).then(
@@ -374,7 +483,9 @@
 			tocObserver?.disconnect();
 			document.body.classList.remove("locked");
 			document.title = baseTitle;
-			if (location.hash.startsWith("#karya/")) history.pushState(null, "", "#karya");
+			if (!location.hash.startsWith("#karya/")) return;
+			if (history.state?.viewer) history.back();
+			else history.replaceState(null, "", location.pathname + location.search);
 		});
 		const fromHash = () => {
 			const m = location.hash.match(/^#karya\/(.+)$/);
@@ -385,24 +496,81 @@
 		fromHash();
 	}
 
-	/* ---------- reveal on scroll ---------- */
-	function initReveal() {
-		if (reduceMotion || !("IntersectionObserver" in window)) return;
-		const io = new IntersectionObserver(
-			(entries) =>
-				entries.forEach((e) => {
-					if (e.isIntersecting) {
-						e.target.classList.add("in");
-						io.unobserve(e.target);
-					}
-				}),
-			{ rootMargin: "0px 0px -6% 0px" },
-		);
-		$$("main .sec-head, [data-grid] > li, .pkg, .steps li, .split-body").forEach((el) => {
-			if (el.getBoundingClientRect().top < innerHeight) return;
-			el.classList.add("reveal");
-			io.observe(el);
+	/* ---------- image zoom ---------- */
+	// Guideline pages hold small text, so every image opens full screen:
+	// swipe between images, tap once more to magnify and pan.
+	function openZoom(i) {
+		const p = byId(current);
+		const track = $("[data-zoom-track]");
+		const items = chaptersOf(p).flatMap((c) => (c.images || []).map((src) => ({ src, title: c.title })));
+		track.classList.remove("magnified");
+		track.innerHTML = items
+			.map((o, k) => `<li><button aria-label="Perbesar atau perkecil gambar">${img({ src: o.src, sizes: "100vw" }, `${p.name}: ${o.title}, ${k + 1}`, p)}</button></li>`)
+			.join("");
+		$("[data-zoom-view]").showModal();
+		goTo(track, i, "instant");
+		zoomPos();
+	}
+	function zoomPos() {
+		const track = $("[data-zoom-track]");
+		const i = slideAt(track);
+		$("[data-zoom-pos]").textContent = `Gambar ${i + 1} dari ${track.children.length}`;
+		$("[data-zoom-prev]").disabled = i === 0;
+		$("[data-zoom-next]").disabled = i === track.children.length - 1;
+	}
+	function initZoom() {
+		const dlg = $("[data-zoom-view]");
+		const track = $("[data-zoom-track]");
+		const reset = () => {
+			track.classList.remove("magnified");
+			$$(".big", track).forEach((li) => li.classList.remove("big"));
+		};
+		const move = (d) => {
+			reset();
+			goTo(track, slideAt(track) + d);
+		};
+		$("[data-zoom-close]").addEventListener("click", () => dlg.close());
+		$("[data-zoom-prev]").addEventListener("click", () => move(-1));
+		$("[data-zoom-next]").addEventListener("click", () => move(1));
+		track.addEventListener("scroll", zoomPos, { passive: true });
+		dlg.addEventListener("keydown", (e) => {
+			if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+			e.preventDefault();
+			move(e.key === "ArrowLeft" ? -1 : 1);
 		});
+		track.addEventListener("click", (e) => {
+			const li = e.target.closest("li");
+			const pic = li && $("img", li);
+			if (!pic) return;
+			if (li.classList.contains("big")) return reset();
+			// Keep the tapped spot in the middle of the screen.
+			const r = pic.getBoundingClientRect();
+			const fx = e.clientX ? (e.clientX - r.left) / r.width : 0.5;
+			const fy = e.clientY ? (e.clientY - r.top) / r.height : 0.5;
+			li.classList.add("big");
+			track.classList.add("magnified");
+			li.scrollTo(pic.offsetLeft + fx * pic.offsetWidth - li.clientWidth / 2, pic.offsetTop + fy * pic.offsetHeight - li.clientHeight / 2);
+		});
+		addEventListener("popstate", () => dlg.open && dlg.close());
+	}
+
+	/* ---------- current section in the navigation ---------- */
+	function initNavState() {
+		const links = $$(".nav-links a, [data-dock] a:not([data-wa])");
+		const io = new IntersectionObserver(
+			(entries) => {
+				for (const e of entries) {
+					const hash = `#${e.target.id}`;
+					for (const a of links) {
+						if (a.hash !== hash) continue;
+						if (e.isIntersecting) a.setAttribute("aria-current", "true");
+						else a.removeAttribute("aria-current");
+					}
+				}
+			},
+			{ rootMargin: "-45% 0px -54% 0px" },
+		);
+		$$("main > section[id]").forEach((s) => io.observe(s));
 	}
 
 	/* ---------- boot ---------- */
@@ -415,10 +583,12 @@
 			site = s;
 			projects = p;
 			fillSite();
+			initShowcase();
 			renderGrid();
 			initFilters();
 			initDetail();
-			initReveal();
+			initZoom();
+			initNavState();
 		})
 		.catch((err) => {
 			console.error(err);

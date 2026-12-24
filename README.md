@@ -7,7 +7,10 @@ Gaya: **Studio Editorial**. Latar netral (putih tulang / hitam), satu jenis huru
 dan warna hanya datang dari karya. Halaman studi kasus mengikuti struktur brand guideline
 Aditya: 01 Logo, 02 Color identity, 03 Typography, 04 Supergrafis, 05 Mood color, 06 Application.
 
-- Grid karya dengan filter. Karya pertama (atau yang diberi `"featured": true`) tampil lebar.
+- Bagian atas menampilkan satu logo di berbagai media (gelas, kemasan, seragam, dan lainnya). Digeser di HP atau dipilih lewat tombol.
+- Grid karya dengan filter. Karya yang diberi `"featured": true` tampil lebar lengkap dengan ringkasan dan palet warnanya.
+- Di HP ada menu bawah (Karya, Layanan, Tentang, WhatsApp) yang mudah dijangkau jempol.
+- Gambar studi kasus bisa dibuka layar penuh, digeser, dan diperbesar.
 - Studi kasus layar penuh: info klien, cerita, daftar bab yang menempel di atas, palet warna yang bisa diklik untuk menyalin HEX, navigasi ← → antarkarya, dan tombol Bagikan.
 - Nomor bab otomatis memakai warna brand pertama yang cukup kontras dengan latar.
 - Mode terang/gelap, aman untuk pembaca layar dan pengguna yang mematikan animasi.
@@ -22,10 +25,11 @@ Semua isi ada di folder `data/`, jadi tidak perlu menyentuh kode.
 - `whatsapp`: nomor WA dalam format internasional tanpa `+` (contoh `6281234567890`).
 - `whatsappMessage`: pesan otomatis saat pengunjung menekan tombol WA.
 - `instagram`, `behance`, `email`: tautan kontak.
-- `stats`: angka di hero.
+- `stats`: angka di bawah hero, misalnya `{ "value": 40, "suffix": "+", "label": "brand dirancang" }`. Jika kosong (`[]`), tidak ditampilkan. Isi hanya dengan angka asli.
+- `showcase`: foto di hero. `project` = `id` karya, `items` = daftar `{ "label", "src", "alt" }`.
 - `packages`: paket harga. Tambahkan `"featured": true` pada paket yang ingin disorot.
 - `available`: `true` untuk menampilkan label "Menerima proyek baru".
-- `photo`: path foto profil (misalnya `assets/profile.webp`, rasio 4:5). Jika dikosongkan, yang tampil adalah inisial.
+- `photo`: path foto profil (misalnya `assets/profile.webp`, rasio 4:5). Jika dikosongkan, bagian foto tidak ditampilkan.
 - `bio`, `tools`: isi bagian Tentang.
 
 ### `data/projects.json`: daftar karya
@@ -39,6 +43,7 @@ Urutan di file = urutan di situs. Field umum:
 | `role` | lingkup pekerjaan, tampil di bagian "Lingkup" |
 | `tags` | filter: `guideline`, `logo`, `mockup`, `signage`, `merch`, `stationery`, `color` |
 | `featured` | `true` agar kartu tampil lebar |
+| `concept` | `true` untuk karya contoh, diberi label "Contoh konsep". Hapus untuk karya klien asli |
 | `summary`, `story` | ringkasan dan latar belakang |
 | `colors` | palet brand `{ "name", "hex" }`, tampil sebagai kartu warna (HEX, RGB, CMYK) |
 | `cover`, `coverAlt` | gambar sampul kartu dan studi kasus |

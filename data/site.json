@@ -21,23 +21,7 @@
   "instagram": "https://instagram.com/",
   "behance": "https://www.behance.net/",
   "email": "halo@example.com",
-  "stats": [
-    {
-      "value": 40,
-      "suffix": "+",
-      "label": "brand dirancang"
-    },
-    {
-      "value": 120,
-      "suffix": "+",
-      "label": "mockup produk"
-    },
-    {
-      "value": 5,
-      "suffix": " th",
-      "label": "pengalaman"
-    }
-  ],
+  "stats": [],
   "packages": [
     {
       "name": "Logo Basic",
@@ -75,5 +59,40 @@
         "Template feed Instagram"
       ]
     }
-  ]
+  ],
+  "showcase": {
+    "project": "raw-ripe",
+    "items": [
+      {
+        "label": "Gelas",
+        "src": "assets/work/raw-ripe/25-1600.webp",
+        "alt": "Gelas kertas dengan pola huruf Raw & Ripe"
+      },
+      {
+        "label": "Kemasan",
+        "src": "assets/work/raw-ripe/35-1600.webp",
+        "alt": "Dus makanan Raw & Ripe bergambar karakter buah"
+      },
+      {
+        "label": "Seragam",
+        "src": "assets/work/raw-ripe/32-1600.webp",
+        "alt": "Topi hijau dengan logo Raw & Ripe"
+      },
+      {
+        "label": "Tas",
+        "src": "assets/work/raw-ripe/39-1600.webp",
+        "alt": "Tote bag dengan ilustrasi buah Raw & Ripe"
+      },
+      {
+        "label": "Merchandise",
+        "src": "assets/work/raw-ripe/42-1600.webp",
+        "alt": "Gantungan kunci berbentuk logo Raw & Ripe"
+      },
+      {
+        "label": "Papan nama",
+        "src": "assets/work/raw-ripe/45-1600.webp",
+        "alt": "Fasad toko dengan logo Raw & Ripe menyala"
+      }
+    ]
+  }
 }
