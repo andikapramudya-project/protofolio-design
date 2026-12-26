@@ -21,23 +21,7 @@
   "instagram": "https://instagram.com/",
   "behance": "https://www.behance.net/",
   "email": "halo@example.com",
-  "stats": [
-    {
-      "value": 40,
-      "suffix": "+",
-      "label": "brand dirancang"
-    },
-    {
-      "value": 120,
-      "suffix": "+",
-      "label": "mockup produk"
-    },
-    {
-      "value": 5,
-      "suffix": " th",
-      "label": "pengalaman"
-    }
-  ],
+  "stats": [],
   "packages": [
     {
       "name": "Logo Basic",
@@ -75,5 +59,11 @@
         "Template feed Instagram"
       ]
     }
-  ]
+  ],
+  "testimonials": [],
+  "hero": {
+    "project": "raw-ripe",
+    "src": "assets/work/raw-ripe/27-1600.webp",
+    "alt": "Gelas jus hijau dengan logo Raw & Ripe"
+  }
 }
