@@ -40,7 +40,7 @@
 
   <header class="nav">
     <div class="wrap nav-in">
-      <a class="logo" href="#top" aria-label="Aditya Mahmud, ke atas"><span class="logo-mark" data-initials>AM</span><span data-name>Aditya Mahmud</span></a>
+      <a class="logo" href="#top" aria-label="Aditya Mahmud, ke atas"><span class="logo-mark" aria-hidden="true" data-initials>AM</span><span data-name>Aditya Mahmud</span></a>
       <nav class="nav-links" aria-label="Bagian">
         <a href="#karya">Karya</a>
         <a href="#tentang">Tentang</a>
@@ -52,21 +52,29 @@
           <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
           <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
         </button>
-        <a class="btn btn-line" data-wa href="#kontak">Konsultasi<span class="hide-sm">&nbsp;via WhatsApp</span></a>
+        <a class="btn btn-line nav-wa" data-wa href="#kontak">Konsultasi<span class="hide-sm">&nbsp;via WhatsApp</span></a>
+        <button class="icon-btn menu-btn" popovertarget="menu" aria-label="Buka menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
       </div>
     </div>
   </header>
+  <nav class="menu" id="menu" popover aria-label="Menu">
+    <a href="#karya">Karya</a>
+    <a href="#tentang">Tentang</a>
+    <a href="#layanan">Layanan</a>
+    <a href="#kontak">Kontak</a>
+  </nav>
 
   <main id="top">
     <section class="hero" aria-labelledby="hero-title">
       <div class="wrap hero-grid">
-        <div>
+        <div class="hero-text">
           <p class="kicker"><span class="avail" data-avail hidden>Menerima proyek baru</span><span data-role>Desainer Grafis · Brand Identity</span></p>
           <h1 id="hero-title">Identitas brand yang rapi, konsisten, <span class="dim">dan siap dipakai di mana saja.</span></h1>
         </div>
+        <a class="hero-media" data-hero href="karya/raw-ripe/"><img src="assets/work/raw-ripe/27-1600.webp" srcset="assets/work/raw-ripe/27-800.webp 800w, assets/work/raw-ripe/27-1600.webp 1600w" sizes="(min-width: 861px) 80vw, 100vw" width="1600" height="900" alt="Gelas jus hijau dengan logo Raw &amp; Ripe" fetchpriority="high" /><span>Raw &amp; Ripe</span></a>
         <div class="hero-side">
           <p class="lead" data-lead>Logo, color identity, tipografi, dan brand guideline lengkap untuk UMKM dan F&amp;B di Indonesia, diuji langsung di gelas, kemasan, seragam, dan signage.</p>
-          <dl class="stats" data-stats></dl>
+          <dl class="stats" data-stats hidden></dl>
         </div>
       </div>
     </section>
@@ -78,7 +86,7 @@
           <div class="tabs" role="toolbar" aria-label="Filter karya" data-filters></div>
         </header>
         <p class="sr" data-count-label aria-live="polite"></p>
-        <ul class="work" data-grid></ul>
+        <ul class="work" data-grid data-zoom-group></ul>
         <noscript><p class="note">Aktifkan JavaScript untuk melihat galeri karya, atau hubungi saya lewat WhatsApp dan email di bagian Kontak.</p></noscript>
       </div>
     </section>
@@ -87,7 +95,7 @@
       <div class="wrap split">
         <header class="split-head">
           <p class="label">Tentang</p>
-          <div class="portrait" data-avatar aria-hidden="true"></div>
+          <div class="portrait" data-avatar hidden></div>
         </header>
         <div class="split-body">
           <h2 id="tentang-title" class="h2">Desain yang lahir dari aturan yang jelas, bukan selera sesaat.</h2>
@@ -97,6 +105,13 @@
             <div><h3 class="label">Tools</h3><ul class="plain" data-tools></ul></div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="sec" id="testimoni" aria-labelledby="testimoni-title" data-testimonials hidden>
+      <div class="wrap split">
+        <header class="split-head"><h2 id="testimoni-title" class="label">Kata klien</h2></header>
+        <div class="split-body quotes" data-quotes></div>
       </div>
     </section>
 
@@ -173,22 +188,22 @@
     <a class="wa-float" data-wa href="#kontak" aria-label="Chat via WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg></a>
   </aside>
 
-  <dialog class="viewer" data-viewer aria-labelledby="v-title">
-    <header class="v-bar">
-      <div class="v-bar-title"><strong data-v-title id="v-title"></strong><span class="muted" data-v-pos></span></div>
-      <div class="v-bar-actions">
-        <button class="icon-btn" data-prev aria-label="Karya sebelumnya" title="Sebelumnya (←)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
-        <button class="icon-btn" data-next aria-label="Karya berikutnya" title="Berikutnya (→)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
-        <button class="icon-btn" data-share aria-label="Bagikan karya" title="Bagikan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
-        <button class="icon-btn" data-close aria-label="Tutup" title="Tutup (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-      </div>
+  <dialog class="box" data-box aria-label="Gambar karya">
+    <header class="box-bar">
+      <p><strong data-box-title></strong><span data-box-pos></span></p>
+      <button class="icon-btn" data-box-zoom aria-pressed="false" aria-label="Perbesar gambar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3M8.5 11h5M11 8.5v5"/></svg></button>
+      <button class="icon-btn" data-box-close aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </header>
-    <div class="v-body" data-v-body tabindex="-1" autofocus></div>
+    <ul class="box-track" data-box-track></ul>
+    <footer class="box-foot">
+      <button class="icon-btn" data-box-prev aria-label="Gambar sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+      <a class="btn btn-line" data-box-link hidden>Buka studi kasus</a>
+      <button class="icon-btn" data-box-next aria-label="Gambar berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    </footer>
   </dialog>
 
   <div class="toast" role="status" aria-live="polite" data-toast></div>
 
-  <script src="assets/mockups.js"></script>
   <script src="assets/site.js"></script>
 </body>
 </html>
